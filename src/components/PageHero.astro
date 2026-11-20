@@ -1,0 +1,63 @@
+---
+/**
+ * Hero for inner pages: an index number, a huge split title with an optional
+ * serif accent, a lead paragraph and a row of meta facts.
+ */
+interface Props {
+  index: string;
+  title: string;
+  accent?: string;
+  lead: string;
+  meta?: string[];
+  tone?: 'orange' | 'lilac';
+}
+const { index, title, accent, lead, meta = [], tone = 'orange' } = Astro.props;
+// Size the title to its length so every page title fills the width without overflowing.
+const fs = Math.min(19, 92 / (title.length * 1.02));
+---
+<header class={`ph wrap ph--${tone}`}>
+  <div class="ph__top mono">
+    <p data-hero-meta><span class="ph__idx">{index}</span> / Elachiri</p>
+    <p data-hero-meta class="dim">Press <kbd>⌘K</kbd> to jump anywhere</p>
+  </div>
+  <h1 class="ph__title display" style={`--fs:${fs.toFixed(2)}vw`}>
+    <span data-hero-name>{title}</span>
+    {accent && <span class="ph__accent serif" data-hero-first>{accent}</span>}
+  </h1>
+  <div class="ph__foot grid">
+    <p class="ph__lead lede" data-hero-line>{lead}</p>
+    {meta.length > 0 && (
+      <ul class="ph__meta mono">
+        {meta.map((m) => <li data-hero-meta>{m}</li>)}
+      </ul>
+    )}
+  </div>
+  <span class="ph__orb" aria-hidden="true" data-ph-orb></span>
+</header>
+
+<style>
+  .ph { position: relative; min-height: 86svh; display: grid; grid-template-rows: auto 1fr auto; padding-top: calc(var(--nav-h) + 3vh); padding-bottom: 6vh; overflow: hidden; }
+  .ph__top { display: flex; justify-content: space-between; gap: 16px; position: relative; z-index: 2; }
+  .ph__top kbd { font: inherit; padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .ph__idx { color: var(--orange); }
+  .ph--lilac .ph__idx { color: var(--lilac); }
+  .ph__title { align-self: end; font-size: max(36px, var(--fs, 19vw)); line-height: .78; position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .12em; margin-left: -0.05em; }
+  .ph__accent { font-size: .36em; text-transform: none; letter-spacing: -0.01em; color: var(--lilac); }
+  .ph--lilac .ph__accent { color: var(--orange); }
+  .ph__foot { margin-top: 5vh; align-items: end; row-gap: 20px; position: relative; z-index: 2; }
+  .ph__lead { grid-column: 1 / span 7; max-width: 30ch; }
+  .ph__meta { grid-column: 9 / -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .ph__meta li { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .ph__meta li:first-child { background: var(--lilac); color: var(--ink); box-shadow: none; }
+  .ph__orb {
+    position: absolute; right: -8vw; top: 8vh; width: 46vw; aspect-ratio: 1; border-radius: 50%;
+    background: var(--orange); opacity: .92; z-index: 1; pointer-events: none;
+  }
+  .ph--lilac .ph__orb { background: var(--lilac); }
+  @media (max-width: 1023px) {
+    .ph { min-height: 78svh; }
+    .ph__lead, .ph__meta { grid-column: 1 / -1; }
+    .ph__meta { justify-content: flex-start; }
+    .ph__orb { width: 80vw; right: -30vw; top: 12vh; }
+  }
+</style>

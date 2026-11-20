@@ -1,0 +1,66 @@
+---
+/**
+ * Doorway to the other pages: four panels that widen as you point at them.
+ */
+const doors = [
+  { href: '/work', n: '01', title: 'Work', text: 'Every project, case study and live site, with filters and two views.', tone: 'orange' },
+  { href: '/about', n: '02', title: 'About', text: 'Experience at Ladrissi, languages, my code footprint and the full stack.', tone: 'lilac' },
+  { href: '/lab', n: '03', title: 'Lab', text: 'Play with the type and the light: a small toy built with the same motion system.', tone: 'paper' },
+  { href: '/contact', n: '04', title: 'Contact', text: 'Build your project brief in a few clicks. It lands in my inbox ready to answer.', tone: 'ink' },
+];
+---
+<section class="explore section wrap" aria-labelledby="explore-title">
+  <div class="section-head">
+    <h2 id="explore-title" class="mono"><span class="orange">●</span> Keep exploring</h2>
+    <p class="mono dim">Four more rooms</p>
+  </div>
+  <ul class="doors" data-doors>
+    {doors.map((d) => (
+      <li class={`door door--${d.tone}`} data-door>
+        <a href={d.href} class="door__link" data-cursor="view" data-cursor-text="Open">
+          <span class="mono door__n">{d.n}</span>
+          <span class="display door__title">{d.title}</span>
+          <span class="door__text">{d.text}</span>
+          <span class="door__arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .doors { display: flex; gap: 14px; height: clamp(420px, 66vh, 640px); }
+  .door { flex: 1 1 0; min-width: 0; border-radius: 30px; overflow: hidden; transition: flex-grow .8s var(--ease-out); }
+  .doors:hover .door:hover, .door:focus-within { flex-grow: 2.6; }
+  .door--orange { background: var(--orange); color: var(--ink); }
+  .door--lilac { background: var(--lilac); color: var(--ink); }
+  .door--paper { background: var(--paper); color: var(--ink); }
+  .door--ink { background: var(--ink-3); color: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .door__link { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; height: 100%; padding: clamp(20px, 2.2vw, 34px); gap: 18px; }
+  .door__title {
+    font-size: clamp(40px, 5.4vw, 104px); line-height: .82; align-self: end;
+    writing-mode: vertical-rl; transform: rotate(180deg); justify-self: start;
+    transition: font-size .8s var(--ease-out);
+  }
+  .doors:hover .door:hover .door__title, .door:focus-within .door__title { writing-mode: horizontal-tb; transform: none; }
+  .door__text {
+    max-width: 32ch; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.4;
+    opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .6s var(--ease-out);
+  }
+  .doors:hover .door:hover .door__text, .door:focus-within .door__text { opacity: 1; transform: none; transition-delay: .2s; }
+  .door__arrow {
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+    background: var(--ink); color: var(--paper); justify-self: end;
+    transition: transform .6s var(--ease-out);
+  }
+  .door--ink .door__arrow { background: var(--orange); color: var(--ink); }
+  .door__link:hover .door__arrow { transform: rotate(-45deg); }
+
+  @media (max-width: 1023px), (hover: none) {
+    .doors { flex-direction: column; height: auto; }
+    .door { flex: none; }
+    .door__link { grid-template-rows: auto auto auto auto; min-height: 220px; }
+    .door__title { writing-mode: horizontal-tb; transform: none; }
+    .door__text { opacity: 1; transform: none; }
+  }
+</style>

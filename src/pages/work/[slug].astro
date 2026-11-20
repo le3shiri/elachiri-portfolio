@@ -1,0 +1,327 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+const shot = p.visual.kind === 'shot' ? p.visual : null;
+---
+<Base
+  page="case"
+  title={`${p.title} | Mohamed Aymane El Achiri`}
+  description={p.summary}
+  image={shot ? shot.desktop : undefined}
+  tone={p.tone}
+>
+  <article class="case">
+    <header class="case__hero" data-case-hero>
+      <div class="case__media" data-case-media data-flip-target>
+        <ProjectVisual project={p} eager variant="hero" />
+      </div>
+      <div class="case__shade" aria-hidden="true"></div>
+      <div class="case__title wrap">
+        <p class="mono" data-hero-meta><span class="tone">{p.index}</span> / {p.type}</p>
+        <h1 class="display" data-hero-name>{p.title}</h1>
+      </div>
+    </header>
+
+    <section class="case__intro section wrap grid" aria-label="Overview">
+      <dl class="case__facts">
+        <div data-reveal><dt class="mono dim">Year</dt><dd>{p.year}</dd></div>
+        <div data-reveal><dt class="mono dim">Role</dt><dd>{p.role}</dd></div>
+        <div data-reveal><dt class="mono dim">Stack</dt><dd>{p.stack.join(', ')}</dd></div>
+        <div data-reveal>
+          <dt class="mono dim">Links</dt>
+          <dd class="case__links">
+            {p.live && <a class="ulink" href={p.live} target="_blank" rel="noopener" data-cursor="open" data-cursor-text="Visit">Live site ↗</a>}
+            {p.repos.map((r) => <a class="ulink" href={r.url} target="_blank" rel="noopener" data-cursor="open" data-cursor-text="Code">{r.label} ↗</a>)}
+          </dd>
+        </div>
+      </dl>
+      <div class="case__copy">
+        <p class="lede" data-split>{p.kicker}.</p>
+        {p.intro.map((t) => <p class="case__para dim" data-reveal>{t}</p>)}
+      </div>
+    </section>
+
+    {p.facts && (
+      <section class="case__numbers wrap grid" aria-label="Key figures">
+        {p.facts.map((f) => (
+          <div class="case__num" data-reveal>
+            <p class="display">{f.value}</p>
+            <p class="mono dim">{f.label}</p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    {p.story && (
+      <section class="story section wrap" aria-label="Problem, approach and solution">
+        <div class="pas">
+          <article class="pas__card pas__card--ink" data-reveal>
+            <p class="mono tone">01 · The problem</p>
+            <p class="pas__text">{p.story.problem}</p>
+          </article>
+          <article class="pas__card pas__card--lilac" data-reveal>
+            <p class="mono">02 · The approach</p>
+            <p class="pas__text">{p.story.approach}</p>
+          </article>
+          <article class="pas__card pas__card--orange" data-reveal>
+            <p class="mono">03 · The solution</p>
+            <p class="pas__text">{p.story.solution}</p>
+          </article>
+        </div>
+
+        {p.story.flow && (
+          <div class="flow">
+            <p class="mono dim flow__cap">The order, end to end</p>
+            <ol class="flow__list" data-flow>
+              {p.story.flow.map((f, i) => (
+                <li class="flow__step" data-flow-step>
+                  <span class="mono flow__n">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="flow__label">{f}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {p.story.roles && (
+          <div class="roles">
+            <h2 class="display roles__title" data-split>Four roles, <span class="serif lilac">four</span> views</h2>
+            <ul class="roles__grid">
+              {p.story.roles.map((r, i) => (
+                <li class="role" data-reveal>
+                  <span class="mono tone">R{i + 1}</span>
+                  <h3 class="role__name">{r.role}</h3>
+                  <p class="dim">{r.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    )}
+
+    {shot && (
+      <section class="case__gallery wrap" aria-label="Screens">
+        {shot.second && (
+          <figure class="shot shot--wide" data-clip>
+            <img src={shot.second} alt={`${p.title}, a second screen of the live site`} width="1440" height="900" loading="lazy" decoding="async" data-parallax-img />
+          </figure>
+        )}
+        {shot.mobile && (
+          <div class="shot-pair">
+            <figure class="shot shot--phone" data-clip>
+              <img src={shot.mobile} alt={`${p.title} on a phone`} width="780" height="1688" loading="lazy" decoding="async" />
+            </figure>
+            <p class="shot-note lede" data-split>
+              Every layout reflows for the phone, which is where a local business gets found.
+            </p>
+          </div>
+        )}
+      </section>
+    )}
+
+    <section class="case__built section wrap" aria-labelledby="built-title">
+      <div class="section-head">
+        <h2 id="built-title" class="mono">What I built</h2>
+        <p class="mono dim">({String(p.built.length).padStart(2, '0')})</p>
+      </div>
+      <ol class="built">
+        {p.built.map((b, i) => (
+          <li class="built__item" data-reveal>
+            <span class="mono tone">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="built__title">{b.title}</h3>
+            <p class="dim">{b.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {p.story && (
+      <>
+        <section class="arch section wrap" aria-labelledby="arch-title">
+          <div class="section-head">
+            <h2 id="arch-title" class="mono">Technical architecture</h2>
+            <p class="mono dim">({String(p.story.architecture.length).padStart(2, '0')} layers)</p>
+          </div>
+          <dl class="arch__list">
+            {p.story.architecture.map((a) => (
+              <div class="arch__row" data-reveal>
+                <dt class="display arch__layer">{a.layer}</dt>
+                <dd class="arch__tech mono">{a.tech}</dd>
+                <dd class="arch__text dim">{a.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section class="chal section wrap" aria-labelledby="chal-title">
+          <div class="section-head">
+            <h2 id="chal-title" class="mono">Challenges and how I solved them</h2>
+            <p class="mono dim">({String(p.story.challenges.length).padStart(2, '0')})</p>
+          </div>
+          <ol class="chal__list">
+            {p.story.challenges.map((c, i) => (
+              <li class="chal__item" data-reveal>
+                <span class="chal__n display">{String(i + 1).padStart(2, '0')}</span>
+                <div class="chal__q">
+                  <p class="mono dim">Challenge</p>
+                  <p class="chal__text">{c.challenge}</p>
+                </div>
+                <span class="chal__arrow" aria-hidden="true">→</span>
+                <div class="chal__a">
+                  <p class="mono tone">Resolution</p>
+                  <p class="chal__text">{c.resolution}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="outc section wrap" aria-labelledby="outc-title">
+          <h2 id="outc-title" class="display outc__title" data-split>What changed</h2>
+          <ul class="outc__list">
+            {p.story.outcomes.map((o) => (
+              <li class="outc__item" data-reveal><span class="outc__mark" aria-hidden="true">✓</span><span>{o}</span></li>
+            ))}
+          </ul>
+        </section>
+      </>
+    )}
+
+    <nav class="next wrap" aria-label="Next project">
+      <a href={`/work/${next.slug}`} class="next__link" data-cursor="view" data-cursor-text="Next" style={`--tone:${next.tone}`}>
+        <span class="mono dim">Next project / {next.index}</span>
+        <span class="display next__title">{next.title}</span>
+        <span class="next__bar" aria-hidden="true"><i data-next-bar></i></span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .tone { color: var(--tone); }
+  .case__hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  .case__media { position: absolute; inset: 0; }
+  .case__shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(13,12,10,.94) 0%, rgba(13,12,10,.45) 50%, rgba(13,12,10,.6) 100%);
+  }
+  .case__title { position: absolute; left: 0; right: 0; bottom: 5vh; display: grid; gap: 2vh; }
+  .case__title h1 { font-size: clamp(30px, 8.6vw, 180px); line-height: .84; max-width: 14ch; overflow-wrap: break-word; }
+
+  .case__facts { grid-column: 1 / span 4; display: grid; gap: 26px; align-content: start; }
+  .case__facts div { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 6px; }
+  .case__facts dd { font-size: 15px; }
+  .case__links { display: flex; flex-direction: column; gap: 6px; }
+  .case__copy { grid-column: 6 / -1; display: grid; gap: 28px; }
+  .case__copy .lede { margin-bottom: 12px; }
+  .case__para { font-size: clamp(16px, 1.25vw, 20px); line-height: 1.6; max-width: 62ch; }
+
+  .case__numbers { padding-bottom: clamp(80px, 12vh, 140px); row-gap: 40px; }
+  .case__num { grid-column: span 4; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 10px; }
+  .case__num .display { font-size: clamp(54px, 7.4vw, 130px); color: var(--tone); }
+
+  .case__gallery { display: grid; gap: clamp(60px, 12vh, 140px); padding-bottom: 4vh; }
+  .shot { position: relative; overflow: hidden; background: var(--ink-3); }
+  .shot--wide { aspect-ratio: 16 / 9; }
+  .shot--wide img { max-width: none; position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; object-position: top; }
+  .shot-pair { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); align-items: center; }
+  .shot--phone { grid-column: 2 / span 4; aspect-ratio: 390 / 844; border-radius: 28px; box-shadow: 0 0 0 1px var(--line-strong); }
+  .shot--phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .shot-note { grid-column: 7 / span 5; }
+
+  .built { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 56px) var(--gutter); }
+  .built__item { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; align-content: start; }
+  .built__title { font-size: clamp(22px, 1.9vw, 32px); font-weight: 600; font-variation-settings: 'wdth' 90; letter-spacing: -0.02em; line-height: 1.05; }
+
+  /* ---------- long-form story ---------- */
+  .pas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .pas__card { border-radius: 28px; padding: clamp(22px, 2.6vw, 40px); display: grid; gap: 28px; align-content: space-between; min-height: 420px; }
+  .pas__card--ink { background: var(--ink-3); border: 1px solid var(--line-strong); }
+  .pas__card--lilac { background: var(--lilac); color: var(--ink); margin-top: 40px; }
+  .pas__card--orange { background: var(--orange); color: var(--ink); margin-top: 80px; }
+  .pas__text { font-size: clamp(18px, 1.5vw, 24px); line-height: 1.35; font-variation-settings: 'wdth' 92; }
+
+  .flow { margin-top: clamp(140px, 20vh, 220px); }
+  .flow__cap { margin-bottom: 20px; }
+  .flow__list { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .flow__step {
+    display: inline-flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 999px;
+    border: 1px solid var(--line-strong); font-size: clamp(15px, 1.3vw, 20px); position: relative;
+  }
+  .flow__step:not(:last-child)::after { content: '→'; position: absolute; right: -12px; translate: 50% 0; color: var(--orange); }
+  .flow__step:not(:last-child) { margin-right: 18px; }
+  .flow__step:last-child { background: var(--orange); color: var(--ink); border-color: var(--orange); }
+  .flow__n { color: var(--orange); }
+  .flow__step:last-child .flow__n { color: var(--ink); }
+
+  .roles { margin-top: clamp(100px, 16vh, 180px); }
+  .roles__title { font-size: clamp(44px, 7vw, 128px); line-height: .86; margin-bottom: clamp(40px, 6vh, 72px); }
+  .roles__title .serif { text-transform: none; letter-spacing: -0.01em; }
+  .roles__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .role { border: 1px solid var(--line-strong); border-radius: 24px; padding: 24px; display: grid; gap: 14px; align-content: start; min-height: 220px; }
+  .role:nth-child(1) { background: var(--lilac); color: var(--ink); border-color: var(--lilac); }
+  .role:nth-child(1) .dim { color: rgba(20, 27, 60, .7); }
+  .role__name { font-size: clamp(22px, 1.9vw, 30px); font-weight: 600; font-variation-settings: 'wdth' 90; letter-spacing: -0.02em; }
+
+  .arch__list { border-top: 1px solid var(--line); }
+  .arch__row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1.6fr); gap: var(--gutter); padding-block: 26px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .arch__layer { font-size: clamp(26px, 2.8vw, 48px); line-height: .9; }
+  .arch__tech { color: var(--tone); }
+
+  .chal__list { display: grid; gap: 18px; }
+  .chal__item {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(16px, 2.4vw, 40px); align-items: start;
+    border-radius: 28px; padding: clamp(22px, 2.6vw, 40px); background: var(--ink-3); border: 1px solid var(--line);
+  }
+  .chal__n { font-size: clamp(44px, 4.6vw, 84px); line-height: .8; color: transparent; -webkit-text-stroke: 1.5px var(--lilac); }
+  .chal__q, .chal__a { display: grid; gap: 10px; }
+  .chal__text { font-size: clamp(16px, 1.25vw, 20px); line-height: 1.45; }
+  .chal__arrow { font-size: 32px; color: var(--orange); align-self: center; }
+
+  .outc { padding-bottom: 0; }
+  .outc__title { font-size: clamp(56px, 11vw, 210px); line-height: .82; margin-bottom: clamp(36px, 6vh, 72px); }
+  .outc__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px var(--gutter); }
+  .outc__item { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; font-size: clamp(18px, 1.6vw, 26px); line-height: 1.3; padding-top: 18px; border-top: 1px solid var(--line); }
+  .outc__mark { width: 40px; height: 40px; border-radius: 50%; background: var(--orange); color: var(--ink); display: grid; place-items: center; font-size: 18px; }
+
+  @media (max-width: 1023px) {
+    .pas { grid-template-columns: 1fr; }
+    .pas__card { min-height: 0; margin-top: 0 !important; }
+    .roles__grid { grid-template-columns: 1fr 1fr; }
+    .arch__row { grid-template-columns: 1fr; gap: 8px; }
+    .chal__item { grid-template-columns: 1fr; }
+    .chal__arrow { transform: rotate(90deg); justify-self: start; }
+    .outc__list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) { .roles__grid { grid-template-columns: 1fr; } }
+
+  .next { padding-block: clamp(80px, 14vh, 180px) clamp(100px, 18vh, 220px); }
+  .next__link { display: grid; gap: 2vh; }
+  .next__title { font-size: clamp(30px, 8.6vw, 180px); overflow-wrap: break-word; line-height: .8; transition: color .5s; }
+  .next__link:hover .next__title, .next__link:focus-visible .next__title { color: var(--tone); }
+  .next__bar { height: 1px; background: var(--line); position: relative; overflow: hidden; }
+  .next__bar i { position: absolute; inset: 0; background: var(--tone); transform: scaleX(0); transform-origin: left; display: block; }
+
+  @media (max-width: 1023px) {
+    .case__facts, .case__copy { grid-column: 1 / -1; }
+    .case__copy { margin-top: 48px; }
+    .built { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 767px) {
+    .case__num { grid-column: 1 / -1; }
+    .built { grid-template-columns: 1fr; }
+    .shot--phone { grid-column: 2 / span 10; }
+    .shot-note { grid-column: 1 / -1; margin-top: 32px; }
+  }
+</style>

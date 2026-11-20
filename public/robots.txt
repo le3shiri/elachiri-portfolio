@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elachiri.com/sitemap.xml

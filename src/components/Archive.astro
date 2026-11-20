@@ -1,0 +1,66 @@
+---
+import { archive } from '../data/projects';
+---
+  <!-- ============ ARCHIVE (hover previews) ============ -->
+  <section class="archive section wrap" id="archive" aria-labelledby="archive-title">
+    <div class="section-head">
+      <h2 id="archive-title" class="mono"><span class="orange">●</span> Archive</h2>
+      <p class="mono dim">Live sites and repositories</p>
+    </div>
+
+    <ol class="rows" data-preview-list>
+      {archive.map((a, i) => {
+        const external = a.href.startsWith('http') && !a.href.includes('/work/');
+        return (
+          <li class="row" data-reveal>
+            <a
+              href={a.href}
+              class="row__link"
+              data-preview={a.preview ?? ''}
+              data-cursor={external ? 'open' : 'view'}
+              data-cursor-text={external ? 'Visit' : 'View'}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener' : undefined}
+            >
+              <span class="mono row__n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="row__title display">{a.title}</span>
+              <span class="row__type dim">{a.type}</span>
+              <span class="mono row__year">{a.year}{external ? ' ↗' : ' →'}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+    <div class="preview" aria-hidden="true" data-preview-el>
+      <div class="preview__inner" data-preview-inner></div>
+    </div>
+  </section>
+
+<style>
+  /* ---------- archive ---------- */
+  .rows { position: relative; z-index: 91; pointer-events: none; }
+  .rows .row__link { pointer-events: auto; }
+  .row { border-bottom: 1px solid var(--line); }
+  .row__link {
+    display: grid; grid-template-columns: 60px minmax(0, 1.4fr) minmax(0, 1fr) 90px; gap: 20px; align-items: baseline;
+    padding-block: clamp(18px, 3vh, 30px); position: relative;
+    transition: padding .6s var(--ease-out), color .4s;
+  }
+  .row__n { color: var(--orange); }
+  .row__title { font-size: clamp(28px, 3.4vw, 60px); line-height: .92; mix-blend-mode: difference; }
+  .row__year { text-align: right; }
+  .rows:hover .row__link { color: var(--mute); }
+  .rows:hover .row__link:hover, .row__link:focus-visible { color: var(--lilac); padding-left: 18px; }
+  .preview {
+    position: fixed; left: 0; top: 0; z-index: 90; width: clamp(260px, 28vw, 440px); aspect-ratio: 16 / 10;
+    pointer-events: none; overflow: hidden; visibility: hidden; border-radius: 18px;
+    box-shadow: 14px 14px 0 var(--orange);
+  }
+  .preview__inner { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+  .preview__inner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  @media (max-width: 767px) {
+    .row__link { grid-template-columns: 34px 1fr auto; }
+    .row__type { grid-column: 2 / -1; grid-row: 2; font-size: 14px; }
+  }
+  @media (hover: none) { .preview { display: none; } }
+</style>

@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+const swatches = [
+  { id: 'orange', label: 'Orange', fill: '#ff7a2f', bg: '#141b3c' },
+  { id: 'lilac', label: 'Lilas', fill: '#c9b8f5', bg: '#141b3c' },
+  { id: 'night', label: 'Blue nuit', fill: '#141b3c', bg: '#c9b8f5' },
+  { id: 'paper', label: 'Paper', fill: '#f4f0ff', bg: '#ff7a2f' },
+];
+---
+<Base page="lab" title="Lab | Mohamed Aymane El Achiri" description="A small interactive type and light toy built with the same GSAP motion system as the rest of the site.">
+  <PageHero
+    index="03"
+    title="Lab"
+    accent="play with it"
+    lead="A toy built with the same motion system as this site. Type a word, stretch the letters, move the light."
+    meta={['GSAP', 'Variable fonts', 'No libraries beyond GSAP']}
+  />
+
+  <section class="lab wrap" aria-labelledby="lab-title" data-lab>
+    <h2 id="lab-title" class="sr-only">Type and light playground</h2>
+    <div class="lab__stage" data-lab-stage style="--fill:#ff7a2f; --bg:#141b3c">
+      <p class="lab__word lab__word--line" aria-hidden="true" data-lab-line>Barcelona</p>
+      <p class="lab__word lab__word--lit" data-lab-lit aria-live="polite">Barcelona</p>
+      <span class="lab__hint mono" aria-hidden="true">Move here ✳</span>
+    </div>
+
+    <div class="lab__panel">
+      <label class="ctl ctl--text">
+        <span class="mono">Your word</span>
+        <input type="text" maxlength="14" value="Barcelona" data-lab-text spellcheck="false" />
+      </label>
+      <label class="ctl">
+        <span class="mono">Width <b data-lab-out="wdth">110</b></span>
+        <input type="range" min="62" max="125" value="110" data-lab-range="wdth" />
+      </label>
+      <label class="ctl">
+        <span class="mono">Weight <b data-lab-out="wght">850</b></span>
+        <input type="range" min="300" max="900" value="850" data-lab-range="wght" />
+      </label>
+      <label class="ctl">
+        <span class="mono">Light <b data-lab-out="light">32</b></span>
+        <input type="range" min="10" max="60" value="32" data-lab-range="light" />
+      </label>
+      <div class="ctl">
+        <span class="mono">Colour</span>
+        <div class="sw" role="group" aria-label="Colour">
+          {swatches.map((s, i) => (
+            <button type="button" class="sw__b" data-lab-swatch data-fill={s.fill} data-bg={s.bg} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${s.fill}; --b:${s.bg}`}>
+              <span class="sr-only">{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="ctl ctl--actions">
+        <button class="btn" type="button" data-lab-shuffle data-magnetic>Shuffle letters</button>
+        <button class="btn" type="button" data-lab-wave data-magnetic>Wave</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-note section wrap" aria-label="How it works">
+    <div class="grid">
+      <p class="mono lab-note__label"><span class="orange">●</span> How it works</p>
+      <div class="lab-note__text">
+        <p class="lede">The word is drawn twice: once as an outline, once filled. A circle that follows your pointer reveals the filled copy, the same trick as the name on the home page.</p>
+        <p class="dim">Width and weight drive Archivo’s variable axes directly. Shuffle and wave are short GSAP timelines on split characters, rebuilt every time you type.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lab { display: grid; gap: 24px; padding-bottom: 40px; }
+  .lab__stage {
+    position: relative; height: clamp(320px, 62vh, 640px); border-radius: 32px; overflow: hidden;
+    background: var(--bg); display: grid; place-items: center; cursor: crosshair; touch-action: pan-y;
+    box-shadow: inset 0 0 0 1px var(--line-strong); transition: background .5s;
+    --sx: 50%; --sy: 50%; --sr: 0px; --wdth: 110; --wght: 850;
+  }
+  .lab__word {
+    grid-area: 1 / 1; margin: 0; font-family: var(--f-display); text-transform: uppercase; white-space: nowrap;
+    font-size: var(--size, 14vw); line-height: .9; letter-spacing: -0.04em;
+    font-variation-settings: 'wdth' var(--wdth); font-weight: var(--wght);
+  }
+  .lab__word--line { color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--fill) 60%, transparent); }
+  .lab__word--lit { color: var(--fill); clip-path: circle(var(--sr) at var(--sx) var(--sy)); }
+  .lab__word div { text-indent: 0; }
+  .lab__hint { position: absolute; left: 20px; bottom: 18px; color: var(--fill); opacity: .7; }
+  .lab__panel {
+    display: grid; grid-template-columns: 1.4fr repeat(3, 1fr) auto; gap: 18px 24px; align-items: end;
+    padding: 22px; border-radius: 26px; background: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .ctl { display: grid; gap: 10px; }
+  .ctl b { color: var(--orange); font-weight: 500; }
+  .ctl input[type='text'] {
+    border: 0; border-radius: 14px; padding: 12px 14px; font: 600 20px/1.2 var(--f-display); text-transform: uppercase;
+    background: rgba(201, 184, 245, .1); color: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); width: 100%;
+  }
+  .ctl input[type='text']:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--lilac); }
+  .ctl input[type='range'] { width: 100%; accent-color: var(--orange); }
+  .sw { display: flex; gap: 8px; }
+  .sw__b { width: 34px; height: 34px; border-radius: 50%; background: conic-gradient(var(--c) 0 50%, var(--b) 0); box-shadow: inset 0 0 0 1px var(--line-strong); transition: transform .4s var(--ease-out); }
+  .sw__b[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ink-3), 0 0 0 4px var(--lilac); transform: scale(1.08); }
+  .ctl--actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+  .lab-note__label { grid-column: 1 / span 2; padding-top: .6em; }
+  .lab-note__text { grid-column: 3 / -1; display: grid; gap: 20px; max-width: 60ch; }
+  @media (max-width: 1023px) {
+    .lab__panel { grid-template-columns: 1fr 1fr; }
+    .ctl--text { grid-column: 1 / -1; }
+    .lab-note__label, .lab-note__text { grid-column: 1 / -1; }
+  }
+</style>

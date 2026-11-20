@@ -1,0 +1,188 @@
+---
+import '../styles/global.css';
+import 'lenis/dist/lenis.css';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import { projects } from '../data/projects';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  page: 'home' | 'case' | 'error' | 'work' | 'about' | 'lab' | 'contact';
+  tone?: string;
+}
+const {
+  title = 'Mohamed Aymane El Achiri | Full-stack developer',
+  description = 'Full-stack developer based in Barcelona. I build business software end to end: CRMs, intranets, POS and websites, from Laravel back ends to fast Next.js front ends.',
+  image = '/work/projecteur-1.jpg',
+  page,
+  tone,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const nav = [
+  { label: 'Home', href: '/', key: 'home' },
+  { label: 'Work', href: '/work', key: 'work' },
+  { label: 'About', href: '/about', key: 'about' },
+  { label: 'Lab', href: '/lab', key: 'lab' },
+  { label: 'Contact', href: '/contact', key: 'contact' },
+];
+const isCurrent = (key: string) => key === page || (key === 'work' && page === 'case');
+// Command palette entries: pages, case studies, sections and actions.
+const commands = [
+  ...nav.map((n) => ({ group: 'Pages', label: n.label, href: n.href, hint: 'Page' })),
+  ...projects.map((p) => ({ group: 'Case studies', label: p.title, href: `/work/${p.slug}`, hint: p.type })),
+  { group: 'Sections', label: 'How I build', href: '/#process', hint: 'Home' },
+  { group: 'Sections', label: 'Experience at Ladrissi', href: '/about#experience', hint: 'About' },
+  { group: 'Sections', label: 'Code footprint', href: '/about#footprint', hint: 'About' },
+  { group: 'Sections', label: 'Archive', href: '/work#archive', hint: 'Work' },
+  { group: 'Actions', label: 'Copy my email', action: 'copy-email', hint: site.email },
+  { group: 'Actions', label: 'Send an email', href: `mailto:${site.email}`, hint: 'Opens your mail app' },
+  { group: 'Actions', label: 'Open GitHub', href: site.github, hint: 'github.com/le3shiri', external: true },
+  { group: 'Actions', label: 'Build a project brief', href: '/contact', hint: 'Contact' },
+];
+---
+<!doctype html>
+<html lang="en" data-page={page} style={tone ? `--tone:${tone}` : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#141b3c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce) d.classList.add('motion');
+        var s = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+        var pt = s('pt');
+        if (pt === 'flip') d.classList.add('is-flip');
+        else if (pt) d.classList.add('is-entering');
+        else if (!reduce && !s('seen')) d.classList.add('is-loading');
+        // Failsafe: never leave content hidden if the motion bundle fails to boot.
+        setTimeout(function () {
+          if (!d.classList.contains('motion-ready')) d.classList.remove('motion', 'is-loading', 'is-entering');
+        }, 5000);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop__cols">{Array.from({ length: 12 }).map(() => <span />)}</div>
+    </div>
+
+    <header class="nav" data-nav>
+      <a class="nav__brand" href="/" aria-label="Elachiri, home">
+        <b>ELACHIRI</b><span class="mono">©26</span>
+      </a>
+      <nav class="nav__links mono" aria-label="Pages">
+        {nav.slice(1).map((n) => (
+          <a href={n.href} class="nav__link" aria-current={isCurrent(n.key) ? 'page' : undefined}>{n.label}</a>
+        ))}
+      </nav>
+      <span class="nav__clock-wrap mono" aria-hidden="true">{site.city} <span class="nav__clock" data-clock>--:--</span></span>
+      <button class="nav__k mono" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="Open command palette (Ctrl or Command + K)">
+        <kbd>⌘K</kbd>
+      </button>
+      <button class="nav__menu mono" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span data-menu-label>Menu</span>
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </header>
+
+    <nav class="menu" id="menu" aria-label="Main" data-menu>
+      <ul class="menu__list">
+        {nav.map((n, i) => (
+          <li>
+            <a class="menu__link" href={n.href} data-menu-link aria-current={isCurrent(n.key) ? 'page' : undefined}>
+              <span class="display">{n.label}</span>
+              <span class="mono">0{i + 1}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="menu__foot mono">
+        <a class="ulink" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="ulink" href="https://github.com/le3shiri" target="_blank" rel="noopener">GitHub / le3shiri</a>
+        <span>Laravel · Next.js · TypeScript</span>
+      </div>
+    </nav>
+
+    <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette" data-cmdk hidden>
+      <div class="cmdk__scrim" data-cmdk-close></div>
+      <div class="cmdk__panel" data-cmdk-panel>
+        <div class="cmdk__search">
+          <span class="mono orange" aria-hidden="true">→</span>
+          <input type="text" placeholder="Search pages, projects, actions…" aria-label="Search commands" autocomplete="off" spellcheck="false" data-cmdk-input aria-controls="cmdk-list" />
+          <kbd class="mono">Esc</kbd>
+        </div>
+        <ul class="cmdk__list" id="cmdk-list" role="listbox" data-cmdk-list>
+          {commands.map((c, i) => (
+            <li role="option" aria-selected="false" class="cmdk__item" data-cmdk-item data-group={c.group}
+                data-href={c.href} data-action={c.action} data-external={c.external ? '1' : undefined} id={`cmdk-${i}`}>
+              <span class="cmdk__label">{c.label}</span>
+              <span class="mono cmdk__hint">{c.hint}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="cmdk__empty mono" data-cmdk-empty hidden>Nothing matches. Try “work” or “email”.</p>
+        <div class="cmdk__foot mono"><span>↑↓ to move</span><span>↵ to open</span><span class="cmdk__toast" data-cmdk-toast aria-live="polite"></span></div>
+      </div>
+    </div>
+
+    <div class="progress" aria-hidden="true"><i data-progress></i><b data-progress-num>00</b></div>
+
+    <div class="cursor is-hidden" aria-hidden="true" data-cursor-el>
+      <div class="cursor__ring"><span class="cursor__label" data-cursor-label>View</span></div>
+      <div class="cursor__dot"></div>
+    </div>
+
+    <div class="preloader" aria-hidden="true" data-preloader>
+      <div class="preloader__top mono">
+        <span>Elachiri / Portfolio</span>
+        <span>Warming up the lamp</span>
+      </div>
+      <div class="preloader__lens">
+        <div class="preloader__frame"></div>
+        <div class="preloader__fill" data-preloader-fill></div>
+      </div>
+      <div class="preloader__bottom">
+        <span class="mono dim">Full-stack developer<br />Barcelona</span>
+        <div class="preloader__count" data-preloader-count><span>0</span><span>0</span><span>0</span></div>
+      </div>
+    </div>
+
+    <div class="shutter" aria-hidden="true" data-shutter><i></i><b></b><i></i></div>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <div class="grain" aria-hidden="true"></div>
+
+    <script>
+      import { boot } from '../scripts/motion/core';
+      boot();
+    </script>
+  </body>
+</html>

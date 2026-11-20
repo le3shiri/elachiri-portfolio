@@ -1,0 +1,130 @@
+---
+/**
+ * Visual for a project. Real screenshots when the project is deployed publicly,
+ * otherwise a crafted typographic composition built from the project's own
+ * vocabulary (never a fake screenshot of a private app).
+ */
+import type { Project } from '../data/projects';
+interface Props { project: Project; eager?: boolean; variant?: 'card' | 'hero' }
+const { project, eager = false, variant = 'card' } = Astro.props;
+const v = project.visual;
+const ledgerRows = [
+  ['Pendiente', 'web'], ['En preparación', 'teléfono'], ['Listo', 'whatsapp'], ['Entregado', 'web'],
+];
+const steps = ['pending', 'confirmed', 'in_preparation', 'shipped', 'delivered'];
+---
+<div class={`pv pv--${v.kind} pv--${variant}`} style={`--tone:${project.tone}`} data-pv>
+  {v.kind === 'shot' && variant === 'hero' && v.mobile && (
+    <picture>
+      <source media="(max-width: 767px)" srcset={v.mobile} width="780" height="1688" />
+      <img src={v.desktop} alt={v.alt} width="1440" height="900" loading="eager" decoding="async" data-parallax-img />
+    </picture>
+  )}
+
+  {v.kind === 'shot' && !(variant === 'hero' && v.mobile) && (
+    <img src={v.desktop} alt={v.alt} width="1440" height="900" loading={eager ? 'eager' : 'lazy'} decoding="async" data-parallax-img />
+  )}
+
+  {v.kind === 'ledger' && (
+    <div class="pv-art" role="img" aria-label="LocalMarket: order states and a stock ledger, set as a printed receipt" data-parallax-img>
+      <div class="ledger">
+        <p class="mono">LocalMarket · Ticket</p>
+        <p class="ledger__big display">FEFO</p>
+        <p class="mono dim">First expired, first out</p>
+        <hr />
+        {ledgerRows.map(([s, c], i) => (
+          <p class="ledger__row mono"><span>#{String(1041 + i)}</span><span>{s}</span><span class="dim">{c}</span></p>
+        ))}
+        <hr />
+        <p class="ledger__row mono"><span>IVA</span><span>4 · 10 · 21 %</span></p>
+        <p class="ledger__row mono"><span>Tests</span><span>341 ✓</span></p>
+        <p class="ledger__hash mono dim">sha256 · prev → 9f1c…e04a</p>
+        <div class="ledger__bars" aria-hidden="true">{Array.from({ length: 42 }).map((_, i) => <i style={`width:${(i * 7) % 4 + 1}px`} />)}</div>
+      </div>
+    </div>
+  )}
+
+  {v.kind === 'invoice' && (
+    <div class="pv-art" role="img" aria-label="Projecteur LOGO intranet: a bilingual French and Arabic invoice from the document studio, with the order pipeline" data-parallax-img>
+      <div class="inv">
+        <div class="inv__head">
+          <span class="inv__logo display">P<i>●</i></span>
+          <div>
+            <p class="display inv__title">Facture</p>
+            <p class="inv__ar" lang="ar" dir="rtl">فاتورة</p>
+          </div>
+          <p class="mono inv__no">N° F-2026-0148</p>
+        </div>
+        <div class="inv__rows mono">
+          <p><span>Projecteur LED · logo gravé</span><span>×2</span></p>
+          <p><span>Lentille HD</span><span>offerte</span></p>
+          <p><span>Livraison Maroc</span><span>offerte</span></p>
+        </div>
+        <div class="inv__tot">
+          <p class="mono dim">HT · TVA 20 % · TTC</p>
+          <p class="mono inv__words">Arrêtée la présente facture à la somme de : trois mille deux cents dirhams</p>
+        </div>
+        <div class="inv__stamp mono">Cachet<br />&amp; signature</div>
+      </div>
+      <ol class="pipe mono" aria-hidden="true">
+        {steps.map((s, i) => <li class={i < 3 ? 'on' : ''}>{s}</li>)}
+      </ol>
+    </div>
+  )}
+</div>
+
+<style>
+  .pv { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ink-3); }
+  .pv img, .pv-art {
+    position: absolute; inset: -8% -6%; width: 112%; height: 116%;
+    object-fit: cover; object-position: top center; max-width: none;
+    will-change: transform;
+  }
+  .pv--hero img, .pv--hero .pv-art { inset: -6% 0; width: 100%; height: 112%; }
+  /* Hide the captured site's own navigation bar behind the fold. */
+  .pv--hero img { object-position: center 100%; }
+  .pv-art { display: grid; place-items: center; }
+
+  /* ---- ledger (LocalMarket) ---- */
+  .pv--ledger { background: var(--orange); }
+  .ledger {
+    width: min(64%, 360px); background: var(--paper); color: var(--ink);
+    padding: 26px 22px 18px; transform: rotate(-5deg);
+    box-shadow: 18px 24px 0 var(--ink);
+  }
+  .ledger .mono { font-size: 10px; }
+  .ledger .dim { color: #5d5a80; }
+  .ledger__big { font-size: clamp(54px, 7vw, 104px); color: var(--ink); margin: 10px 0 2px; }
+  .ledger hr { border: 0; border-top: 1px dashed rgba(20,27,60,.35); margin: 12px 0; }
+  .ledger__row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+  .ledger__hash { margin-top: 12px; }
+  .ledger__bars { display: flex; gap: 2px; height: 30px; margin-top: 12px; }
+  .ledger__bars i { background: var(--ink); height: 100%; display: block; }
+
+  /* ---- invoice (Projecteur intranet) ---- */
+  .pv--invoice { background: var(--lilac); }
+  .inv {
+    position: relative; width: min(58%, 420px); background: var(--paper); color: var(--ink);
+    padding: clamp(16px, 2.2vw, 30px); transform: rotate(4deg) translateX(-6%);
+    box-shadow: -18px 22px 0 var(--orange); display: grid; gap: clamp(10px, 1.4vw, 18px);
+  }
+  .inv .mono { font-size: clamp(8px, .72vw, 10px); }
+  .inv .dim { color: #5d5a80; }
+  .inv__head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; }
+  .inv__logo { width: 42px; height: 42px; background: var(--ink); color: var(--lilac); display: grid; place-items: center; font-size: 22px; letter-spacing: 0; }
+  .inv__logo i { font-style: normal; color: var(--orange); font-size: 9px; margin-left: 1px; }
+  .inv__title { font-size: clamp(26px, 3.2vw, 46px); line-height: .85; }
+  .inv__ar { font-size: clamp(16px, 1.6vw, 24px); color: var(--orange); font-weight: 700; margin-top: 2px; }
+  .inv__rows { border-block: 1px solid rgba(20,27,60,.2); padding-block: 8px; display: grid; gap: 4px; }
+  .inv__rows p { display: flex; justify-content: space-between; gap: 8px; }
+  .inv__words { margin-top: 4px; line-height: 1.5; }
+  .inv__stamp {
+    position: absolute; right: 8%; bottom: -10%; width: 26%; aspect-ratio: 1; border-radius: 50%;
+    border: 2px solid var(--orange); color: var(--orange); display: grid; place-items: center; text-align: center;
+    transform: rotate(-14deg); background: rgba(244,240,255,.6);
+  }
+  .pipe { position: absolute; right: 5%; top: 8%; display: grid; gap: 6px; font-size: clamp(8px, .7vw, 10px); }
+  .pipe li { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(20,27,60,.3); color: var(--ink); background: rgba(244,240,255,.4); }
+  .pipe li.on { background: var(--ink); color: var(--lilac); border-color: var(--ink); }
+  @media (max-width: 767px) { .pipe { display: none; } .inv { width: 80%; transform: rotate(3deg); } }
+</style>

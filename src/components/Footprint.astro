@@ -1,0 +1,86 @@
+---
+import { github } from '../data/github';
+const langMax = Math.max(...github.languages.map((l) => l.n));
+const yearMax = Math.max(...github.byYear.map((y) => y.n));
+---
+  <!-- ============ CODE FOOTPRINT (real GitHub data) ============ -->
+  <section class="footprint section wrap" id="footprint" aria-labelledby="footprint-title">
+    <div class="section-head">
+      <h2 id="footprint-title" class="mono"><span class="orange">●</span> Code footprint</h2>
+      <p class="mono dim">github.com/le3shiri · snapshot {github.capturedOn}</p>
+    </div>
+
+    <div class="fp grid">
+      <div class="fp__total">
+        <p class="fp__big display" data-count={github.total}>{github.total}</p>
+        <p class="lede">public repositories since <span class="serif lilac">{github.since}</span></p>
+      </div>
+
+      <div class="fp__langs">
+        <p class="mono dim fp__cap">Primary language per repository</p>
+        <div class="fp__bar" role="img" aria-label={github.languages.map((l) => `${l.lang}: ${l.n}`).join(', ')} data-bars>
+          {github.languages.map((l) => (
+            <span class={`fp__seg fp__seg--${l.tone}`} style={`flex:${l.n}`} data-bar-seg></span>
+          ))}
+        </div>
+        <ul class="fp__list">
+          {github.languages.map((l) => (
+            <li data-reveal>
+              <span class={`fp__dot fp__seg--${l.tone}`}></span>
+              <span class="fp__lang">{l.lang}</span>
+              <span class="fp__track"><i style={`width:${(l.n / langMax) * 100}%`} class={`fp__seg--${l.tone}`} data-bar-line></i></span>
+              <span class="mono fp__n">{String(l.n).padStart(2, '0')}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="fp__years" aria-label="Repositories created per year">
+        <p class="mono dim fp__cap">Repositories created per year</p>
+        <div class="fp__cols">
+          {github.byYear.map((y) => (
+            <div class="fp__col">
+              <span class="fp__colval display">{y.n}</span>
+              <span class="fp__colbar" style={`height:${(y.n / yearMax) * 100}%`} data-bar-col></span>
+              <span class="mono">{y.year}</span>
+              <span class="mono dim fp__note">{y.note || ' '}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+<style>
+  /* ---------- code footprint ---------- */
+  .fp { row-gap: 64px; align-items: start; }
+  .fp__total { grid-column: 1 / span 4; }
+  .fp__big { font-size: clamp(120px, 17vw, 320px); line-height: .78; color: var(--orange); }
+  .fp__total .lede { margin-top: 16px; max-width: 14ch; }
+  .fp__langs { grid-column: 6 / -1; }
+  .fp__cap { margin-bottom: 18px; }
+  .fp__bar { display: flex; height: 64px; border-radius: 16px; overflow: hidden; gap: 3px; margin-bottom: 36px; }
+  .fp__seg { display: block; height: 100%; transform-origin: left center; }
+  .fp__seg--orange { background: var(--orange); }
+  .fp__seg--lilac { background: var(--lilac); }
+  .fp__seg--paper { background: var(--paper); }
+  .fp__seg--mute { background: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .fp__list { display: grid; gap: 12px; }
+  .fp__list li { display: grid; grid-template-columns: 12px 170px 1fr 34px; gap: 16px; align-items: center; }
+  .fp__dot { width: 12px; height: 12px; border-radius: 50%; }
+  .fp__lang { font-size: 17px; }
+  .fp__track { height: 8px; background: rgba(201, 184, 245, .1); border-radius: 99px; overflow: hidden; }
+  .fp__track i { display: block; height: 100%; border-radius: inherit; transform-origin: left; }
+  .fp__n { text-align: right; }
+  .fp__years { grid-column: 1 / -1; }
+  .fp__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); height: clamp(260px, 34vh, 380px); align-items: end; }
+  .fp__col { height: 100%; display: grid; grid-template-rows: auto 1fr auto auto; gap: 10px; align-items: end; }
+  .fp__colval { font-size: clamp(40px, 5vw, 88px); line-height: .8; }
+  .fp__colbar { display: block; width: 100%; align-self: end; background: var(--lilac); border-radius: 18px 18px 4px 4px; transform-origin: bottom; }
+  .fp__col:nth-child(2) .fp__colbar { background: var(--orange); }
+  .fp__note { min-height: 1em; }
+  @media (max-width: 1023px) {
+    .fp__total, .fp__langs { grid-column: 1 / -1; }
+    .fp__list li { grid-template-columns: 12px 1fr 30% 30px; }
+  }
+</style>

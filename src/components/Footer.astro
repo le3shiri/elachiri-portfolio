@@ -1,0 +1,45 @@
+---
+const year = new Date().getFullYear();
+import { site } from '../data/site';
+const { email, phone } = site;
+---
+<footer class="footer" id="contact" data-footer>
+  <div class="footer__row mono dim">
+    <span>(Contact) · Available for work</span>
+    <span>{site.city}, Spain · replies within 24 hours</span>
+  </div>
+
+  <a class="footer__orb" href={`mailto:${email}`} data-magnetic data-footer-orb aria-label={`Email ${email}`}>
+    Write to<br />me ↗
+  </a>
+
+  <div class="footer__ask" data-footer-inner>
+    <p class="mono dim" style="margin-bottom:2vh">Full-time roles, business platforms, CRMs, POS and websites</p>
+    <a class="footer__big display" href={`mailto:${email}`} data-cursor="open" data-cursor-text="Email">
+      <span data-footer-line style="display:block">Let’s <span class="serif">build</span></span>
+      <span data-footer-line style="display:block">it right</span>
+    </a>
+    <ul class="footer__contact">
+      <li><span class="mono dim">Email</span><a class="ulink" href={`mailto:${email}`}>{email}</a></li>
+      <li><span class="mono dim">Phone</span><a class="ulink" href={phone.href}>{phone.display}</a></li>
+      <li><span class="mono dim">Code</span><a class="ulink" href="https://github.com/le3shiri" target="_blank" rel="noopener">github.com/le3shiri</a></li>
+    </ul>
+  </div>
+
+  <div class="footer__row">
+    <div class="footer__links mono">
+      <a class="btn" href={`mailto:${email}`} data-magnetic>
+        Email me
+        <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+      </a>
+      <button class="btn" type="button" data-to-top data-magnetic>Back to top</button>
+    </div>
+    <p class="mono mute">© {year} Mohamed Aymane El Achiri. Designed and built by hand.</p>
+  </div>
+</footer>
+
+<style>
+  .footer__contact { display: flex; flex-wrap: wrap; gap: 14px 48px; margin-top: 4vh; }
+  .footer__contact li { display: grid; gap: 6px; }
+  .footer__contact a { font-size: clamp(17px, 1.5vw, 24px); font-weight: 500; }
+</style>

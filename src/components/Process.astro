@@ -1,0 +1,79 @@
+---
+const steps = [
+  {
+    n: '01', title: 'Model the data', tone: 'lilac',
+    text: 'Schemas come first: orders, stock batches, customers, roles. Laravel migrations and relations that match how the business actually works, not how a template guesses it does.',
+    eg: 'LocalMarket: batches with expiry dates. Projecteur: orders with deposits and balances.',
+  },
+  {
+    n: '02', title: 'Write the rules', tone: 'orange',
+    text: 'The logic that makes the software trustworthy: order state machines, first-expired-first-out stock, discounts that expire, and a permission check on every action.',
+    eg: 'Projecteur: a two-tier VIP discount with a live countdown.',
+  },
+  {
+    n: '03', title: 'Build the screen', tone: 'paper',
+    text: 'Interfaces people use every day: Blade and Livewire for back offices, Next.js for public sites, Arabic right-to-left where it matters, and layouts that work on a phone.',
+    eg: 'Projecteur storefront: a right-to-left Arabic site in Next.js.',
+  },
+  {
+    n: '04', title: 'Ship and prove it', tone: 'ink',
+    text: 'Tests in CI, backups that are actually restored, logs that show who did what, and deploys to Vercel or shared hosting without drama.',
+    eg: 'LocalMarket: 341 tests on SQLite and MariaDB in GitHub Actions.',
+  },
+];
+---
+  <!-- ============ PROCESS (pinned stacking cards) ============ -->
+  <section class="process" id="process" aria-labelledby="process-title" data-stack>
+    <div class="wrap process__head">
+      <div class="section-head" style="margin-bottom:0">
+        <h2 id="process-title" class="mono"><span class="orange">●</span> How I build</h2>
+        <p class="mono dim">(04 steps)</p>
+      </div>
+    </div>
+    <div class="process__stage wrap" data-stack-stage>
+      {steps.map((s, i) => (
+        <article class={`step step--${s.tone}`} data-stack-card style={`--i:${i}`}>
+          <div class="step__top">
+            <span class="step__n display">{s.n}</span>
+            <span class="mono">Step {i + 1} of {steps.length}</span>
+          </div>
+          <h3 class="step__title display">{s.title}</h3>
+          <div class="step__body">
+            <p class="step__text">{s.text}</p>
+            <p class="step__eg mono">{s.eg}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+<style>
+  /* ---------- process: stacking cards ---------- */
+  .process { position: relative; padding-top: clamp(40px, 8vh, 96px); }
+  .process__stage { display: grid; gap: 24px; padding-block: 40px 80px; }
+  .step {
+    border-radius: 32px; padding: clamp(24px, 3.4vw, 56px);
+    display: grid; grid-template-rows: auto 1fr auto; gap: 3vh; min-height: min(72svh, 680px);
+    box-shadow: 0 -20px 60px rgba(8, 11, 30, .35);
+  }
+  .step--lilac { background: var(--lilac); color: var(--ink); }
+  .step--orange { background: var(--orange); color: var(--ink); }
+  .step--paper { background: var(--paper); color: var(--ink); }
+  .step--ink { background: var(--ink-3); color: var(--paper); border: 1px solid var(--line-strong); }
+  .step__top { display: flex; justify-content: space-between; align-items: start; }
+  .step__n { font-size: clamp(56px, 7vw, 120px); line-height: .8; }
+  .step__title { font-size: clamp(48px, 9.4vw, 176px); line-height: .82; align-self: center; }
+  .step__body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
+  .step__text { font-size: clamp(18px, 1.6vw, 26px); line-height: 1.35; max-width: 38ch; font-variation-settings: 'wdth' 92; }
+  .step__eg { opacity: .75; border-left: 2px solid currentColor; padding-left: 14px; }
+  /* Pinned + stacked only when motion is on (JS adds .is-stacked). */
+  .process__stage.is-stacked { position: relative; height: 100svh; padding-block: calc(var(--nav-h) + 3vh) 4vh; display: block; }
+  .process__stage.is-stacked .step {
+    position: absolute; left: var(--gutter); right: var(--gutter);
+    top: calc(var(--nav-h) + 3vh + var(--i) * 18px); bottom: 4vh; min-height: 0;
+  }
+  @media (max-width: 767px) {
+    .step__body { grid-template-columns: 1fr; }
+    .step__title { font-size: 13vw; }
+  }
+</style>
