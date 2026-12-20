@@ -5,30 +5,72 @@ import Experience from '../components/Experience.astro';
 import Footprint from '../components/Footprint.astro';
 import Stack from '../components/Stack.astro';
 import { site } from '../data/site';
+import { alternatesFor, type Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
 
 // Approach and bio adapted from the author's previous site (elachiri.com/about).
-const approach = [
+const approachEs = [
+  { n: '01', title: 'Primero el sistema', text: 'Empiezo por el esquema de la base de datos y las relaciones antes de escribir un solo componente de interfaz, para que los datos sean correctos y el sistema pueda crecer.' },
+  { n: '02', title: 'Ergonomía de uso diario', text: 'Interfaces para quien las usa todo el día: rapidez, poca fricción, acceso rápido con teclado y nada ambiguo.' },
+  { n: '03', title: 'Bilingüe y multilingüe', text: 'Experiencia real entregando plataformas en árabe (de derecha a izquierda) y en idiomas occidentales sin diseños rotos ni tipografías cortadas.' },
+  { n: '04', title: 'Responsable de punta a punta', text: 'Del dominio y la base de datos al estilo del front end y el despliegue en producción en cPanel, Hostinger y el edge.' },
+];
+const approachEn = [
   { n: '01', title: 'System-first architecture', text: 'I start with the database schema and the data relationships before writing a single UI component, so the data stays correct and the system can grow.' },
   { n: '02', title: 'Operational ergonomics', text: 'Interfaces for people who use them all day: speed, little friction, fast keyboard access and no ambiguity.' },
   { n: '03', title: 'Bilingual and multilingual', text: 'Hands-on experience shipping Arabic (right-to-left) and Western (left-to-right) platforms without broken layouts or clipped fonts.' },
   { n: '04', title: 'End-to-end ownership', text: 'From domain setup and database provisioning to front-end styling and production deployment on cPanel, Hostinger and the edge.' },
 ];
+const approach = es ? approachEs : approachEn;
+const t = es
+  ? {
+      title: 'Sobre mí | Mohamed Aymane El Achiri',
+      description: `Desarrollador web full-stack en ${site.city}. Experiencia en Ladrissi Com (2025–2026) con CRM, TPV y webs multilingües. Árabe, francés, inglés y español.`,
+      heading: 'Sobre mí', accent: 'quién lo construye',
+      lead: `Soy Mohamed Aymane El Achiri, desarrollador web full-stack en ${site.city}. Hago software con el que negocios reales trabajan cada día.`,
+      meta: [site.city, 'Disponible', 'AR · FR · EN · ES'],
+      hint: ['Pulsa', 'para ir a cualquier sitio'] as [string, string],
+      bio: 'Biografía', story: 'Historia', cv: 'Descargar mi CV (PDF) ↓', how: 'Cómo trabajo', principles: '04 principios',
+    }
+  : {
+      title: 'About | Mohamed Aymane El Achiri',
+      description: `Full-stack web developer based in ${site.city}. Experience at Ladrissi Com (2025–2026) building CRMs, POS terminals and multilingual websites. Arabic, French, English and Spanish.`,
+      heading: 'About', accent: 'who builds it',
+      lead: `I’m Mohamed Aymane El Achiri, a full-stack web developer based in ${site.city}. I build software that real businesses run on every day.`,
+      meta: [site.city, 'Available for work', 'AR · FR · EN · ES'],
+      hint: undefined,
+      bio: 'Biography', story: 'Story', cv: 'Download my CV (PDF, Spanish) ↓', how: 'How I work', principles: '04 principles',
+    };
 ---
-<Base page="about" title="About | Mohamed Aymane El Achiri" description={`Full-stack web developer based in ${site.city}. Experience at Ladrissi Com (2025–2026) building CRMs, POS terminals and multilingual websites. Arabic, French, English and Spanish.`}>
-  <PageHero
-    index="02"
-    title="About"
-    accent="who builds it"
-    tone="lilac"
-    lead={`I’m Mohamed Aymane El Achiri, a full-stack web developer based in ${site.city}. I build software that real businesses run on every day.`}
-    meta={[site.city, 'Available for work', 'AR · FR · EN · ES']}
-  />
+<Base page="about" lang={lang} title={t.title} description={t.description} alternates={alternatesFor('about')}>
+  <PageHero index="02" title={t.heading} accent={t.accent} lead={t.lead} meta={t.meta} tone="lilac" hint={t.hint} />
 
   <section class="bio section wrap" aria-labelledby="bio-title">
-    <h2 id="bio-title" class="sr-only">Biography</h2>
+    <h2 id="bio-title" class="sr-only">{t.bio}</h2>
     <div class="grid">
-      <p class="bio__label mono"><span class="orange">●</span> Story</p>
+      <p class="bio__label mono"><span class="orange">●</span> {t.story}</p>
       <div class="bio__text">
+        {es && (
+          <>
+            <p class="bio__big" data-scrub-words>
+              Mi trabajo empieza en problemas concretos: cajas que tienen que cuadrar, contactos que nunca pueden quedarse
+              sin asignar, stock que tiene que coincidir entre tiendas y portales que tienen que leerse bien en árabe y en francés.
+            </p>
+            <p class="dim bio__p" data-reveal>
+              En Ladrissi Com, en Marruecos (2025 a 2026), fui desarrollador full-stack y jefe de proyecto. Diseñé y construí
+              sistemas web desde cero: CRM a medida, terminales de punto de venta y aplicaciones web corporativas multilingües,
+              y llevé los proyectos con los clientes desde la primera reunión hasta la entrega.
+            </p>
+            <p class="dim bio__p" data-reveal>
+              Creo que el software vale lo que vale la fiabilidad que da a quien lo usa cada día. Tanto si estructuro consultas
+              MySQL como si pulo una microinteracción, pongo primero el mantenimiento, una arquitectura limpia y la precisión.
+            </p>
+          </>
+        )}
+        {!es && (<>
         <p class="bio__big" data-scrub-words>
           My work starts from concrete problems: cash drawers that must balance, leads that must never go unassigned,
           stock that must match across shops, and portals that must read right in Arabic and in French.
@@ -43,8 +85,9 @@ const approach = [
           structuring MySQL queries or polishing a micro-interaction, I put maintainability, clean architecture and
           precision first.
         </p>
+        </>)}
         <p class="bio__p" data-reveal>
-          <a class="btn" href={site.cv} download data-magnetic>Download my CV (PDF, Spanish) ↓</a>
+          <a class="btn" href={site.cv} download data-magnetic>{t.cv}</a>
         </p>
       </div>
     </div>
@@ -52,8 +95,8 @@ const approach = [
 
   <section class="appr section wrap" aria-labelledby="appr-title">
     <div class="section-head">
-      <h2 id="appr-title" class="mono"><span class="orange">●</span> How I work</h2>
-      <p class="mono dim">(04 principles)</p>
+      <h2 id="appr-title" class="mono"><span class="orange">●</span> {t.how}</h2>
+      <p class="mono dim">({t.principles})</p>
     </div>
     <ol class="appr__list">
       {approach.map((a) => (
@@ -66,9 +109,9 @@ const approach = [
     </ol>
   </section>
 
-  <Experience />
-  <Footprint />
-  <Stack />
+  <Experience lang={lang} />
+  <Footprint lang={lang} />
+  <Stack lang={lang} />
 </Base>
 
 <style>

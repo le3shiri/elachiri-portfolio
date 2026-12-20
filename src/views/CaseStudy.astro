@@ -1,20 +1,35 @@
 ---
-import Base from '../../layouts/Base.astro';
-import ProjectVisual from '../../components/ProjectVisual.astro';
-import { projects, type Project } from '../../data/projects';
+import Base from '../layouts/Base.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import type { Project } from '../data/projects';
+import { routes, alternatesFor, type Lang } from '../i18n/routes';
 
-export function getStaticPaths() {
-  return projects.map((p, i) => ({
-    params: { slug: p.slug },
-    props: { project: p, next: projects[(i + 1) % projects.length] },
-  }));
-}
-interface Props { project: Project; next: Project }
-const { project: p, next } = Astro.props;
+interface Props { project: Project; next: Project; lang?: Lang }
+const { project: p, next, lang = 'en' } = Astro.props;
+const es = lang === 'es';
 const shot = p.visual.kind === 'shot' ? p.visual : null;
+const t = es
+  ? {
+      overview: 'Resumen', year: 'Año', role: 'Rol', stack: 'Stack', links: 'Enlaces', live: 'Web en producción', visit: 'Visitar', code: 'Código',
+      figures: 'Cifras clave', pas: 'Problema, enfoque y solución', problem: '01 · El problema', approach: '02 · El enfoque', solution: '03 · La solución',
+      flow: 'El pedido, de principio a fin', screens: 'Pantallas', second: 'otra pantalla', phone: 'en el móvil',
+      phoneNote: 'Cada diseño se adapta al móvil, que es donde se encuentra a un negocio local.',
+      built: 'Lo que construí', arch: 'Arquitectura técnica', layers: 'capas', chal: 'Retos y cómo los resolví', challenge: 'Reto', resolution: 'Solución',
+      changed: 'Qué cambió', nextNav: 'Siguiente proyecto', nextLabel: 'Siguiente proyecto', next: 'Siguiente',
+    }
+  : {
+      overview: 'Overview', year: 'Year', role: 'Role', stack: 'Stack', links: 'Links', live: 'Live site', visit: 'Visit', code: 'Code',
+      figures: 'Key figures', pas: 'Problem, approach and solution', problem: '01 · The problem', approach: '02 · The approach', solution: '03 · The solution',
+      flow: 'The order, end to end', screens: 'Screens', second: 'a second screen', phone: 'on a phone',
+      phoneNote: 'Every layout reflows for the phone, which is where a local business gets found.',
+      built: 'What I built', arch: 'Technical architecture', layers: 'layers', chal: 'Challenges and how I solved them', challenge: 'Challenge', resolution: 'Resolution',
+      changed: 'What changed', nextNav: 'Next project', nextLabel: 'Next project', next: 'Next',
+    };
 ---
 <Base
   page="case"
+  lang={lang}
+  alternates={alternatesFor({ slug: p.slug })}
   title={`${p.title} | Mohamed Aymane El Achiri`}
   description={p.summary}
   image={shot ? shot.desktop : undefined}
@@ -32,18 +47,20 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
       </div>
     </header>
 
-    <section class="case__intro section wrap grid" aria-label="Overview">
+    <section class="case__intro section wrap grid" aria-label={t.overview}>
       <dl class="case__facts">
-        <div data-reveal><dt class="mono dim">Year</dt><dd>{p.year}</dd></div>
-        <div data-reveal><dt class="mono dim">Role</dt><dd>{p.role}</dd></div>
-        <div data-reveal><dt class="mono dim">Stack</dt><dd>{p.stack.join(', ')}</dd></div>
+        <div data-reveal><dt class="mono dim">{t.year}</dt><dd>{p.year}</dd></div>
+        <div data-reveal><dt class="mono dim">{t.role}</dt><dd>{p.role}</dd></div>
+        <div data-reveal><dt class="mono dim">{t.stack}</dt><dd>{p.stack.join(', ')}</dd></div>
+        {(p.live || p.repos.length > 0) && (
         <div data-reveal>
-          <dt class="mono dim">Links</dt>
+          <dt class="mono dim">{t.links}</dt>
           <dd class="case__links">
-            {p.live && <a class="ulink" href={p.live} target="_blank" rel="noopener" data-cursor="open" data-cursor-text="Visit">Live site ↗</a>}
-            {p.repos.map((r) => <a class="ulink" href={r.url} target="_blank" rel="noopener" data-cursor="open" data-cursor-text="Code">{r.label} ↗</a>)}
+            {p.live && <a class="ulink" href={p.live} target="_blank" rel="noopener" data-cursor="open" data-cursor-text={t.visit}>{t.live} ↗</a>}
+            {p.repos.map((r) => <a class="ulink" href={r.url} target="_blank" rel="noopener" data-cursor="open" data-cursor-text={t.code}>{r.label} ↗</a>)}
           </dd>
         </div>
+        )}
       </dl>
       <div class="case__copy">
         <p class="lede" data-split>{p.kicker}.</p>
@@ -52,7 +69,7 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
     </section>
 
     {p.facts && (
-      <section class="case__numbers wrap grid" aria-label="Key figures">
+      <section class="case__numbers wrap grid" aria-label={t.figures}>
         {p.facts.map((f) => (
           <div class="case__num" data-reveal>
             <p class="display">{f.value}</p>
@@ -63,25 +80,25 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
     )}
 
     {p.story && (
-      <section class="story section wrap" aria-label="Problem, approach and solution">
+      <section class="story section wrap" aria-label={t.pas}>
         <div class="pas">
           <article class="pas__card pas__card--ink" data-reveal>
-            <p class="mono tone">01 · The problem</p>
+            <p class="mono tone">{t.problem}</p>
             <p class="pas__text">{p.story.problem}</p>
           </article>
           <article class="pas__card pas__card--lilac" data-reveal>
-            <p class="mono">02 · The approach</p>
+            <p class="mono">{t.approach}</p>
             <p class="pas__text">{p.story.approach}</p>
           </article>
           <article class="pas__card pas__card--orange" data-reveal>
-            <p class="mono">03 · The solution</p>
+            <p class="mono">{t.solution}</p>
             <p class="pas__text">{p.story.solution}</p>
           </article>
         </div>
 
         {p.story.flow && (
           <div class="flow">
-            <p class="mono dim flow__cap">The order, end to end</p>
+            <p class="mono dim flow__cap">{t.flow}</p>
             <ol class="flow__list" data-flow>
               {p.story.flow.map((f, i) => (
                 <li class="flow__step" data-flow-step>
@@ -95,7 +112,9 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
 
         {p.story.roles && (
           <div class="roles">
-            <h2 class="display roles__title" data-split>Four roles, <span class="serif lilac">four</span> views</h2>
+            {es
+              ? <h2 class="display roles__title" data-split>Cuatro roles, <span class="serif lilac">cuatro</span> vistas</h2>
+              : <h2 class="display roles__title" data-split>Four roles, <span class="serif lilac">four</span> views</h2>}
             <ul class="roles__grid">
               {p.story.roles.map((r, i) => (
                 <li class="role" data-reveal>
@@ -111,19 +130,19 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
     )}
 
     {shot && (
-      <section class="case__gallery wrap" aria-label="Screens">
+      <section class="case__gallery wrap" aria-label={t.screens}>
         {shot.second && (
           <figure class="shot shot--wide" data-clip>
-            <img src={shot.second} alt={`${p.title}, a second screen`} width="1440" height="900" loading="lazy" decoding="async" data-parallax-img />
+            <img src={shot.second} alt={`${p.title}, ${t.second}`} width="1440" height="900" loading="lazy" decoding="async" data-parallax-img />
           </figure>
         )}
         {shot.mobile && (
           <div class="shot-pair">
             <figure class="shot shot--phone" data-clip>
-              <img src={shot.mobile} alt={`${p.title} on a phone`} width="780" height="1688" loading="lazy" decoding="async" />
+              <img src={shot.mobile} alt={`${p.title} ${t.phone}`} width="780" height="1688" loading="lazy" decoding="async" />
             </figure>
             <p class="shot-note lede" data-split>
-              {shot.note ?? 'Every layout reflows for the phone, which is where a local business gets found.'}
+              {shot.note ?? t.phoneNote}
             </p>
           </div>
         )}
@@ -132,7 +151,7 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
 
     <section class="case__built section wrap" aria-labelledby="built-title">
       <div class="section-head">
-        <h2 id="built-title" class="mono">What I built</h2>
+        <h2 id="built-title" class="mono">{t.built}</h2>
         <p class="mono dim">({String(p.built.length).padStart(2, '0')})</p>
       </div>
       <ol class="built">
@@ -150,8 +169,8 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
       <>
         <section class="arch section wrap" aria-labelledby="arch-title">
           <div class="section-head">
-            <h2 id="arch-title" class="mono">Technical architecture</h2>
-            <p class="mono dim">({String(p.story.architecture.length).padStart(2, '0')} layers)</p>
+            <h2 id="arch-title" class="mono">{t.arch}</h2>
+            <p class="mono dim">({String(p.story.architecture.length).padStart(2, '0')} {t.layers})</p>
           </div>
           <dl class="arch__list">
             {p.story.architecture.map((a) => (
@@ -166,7 +185,7 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
 
         <section class="chal section wrap" aria-labelledby="chal-title">
           <div class="section-head">
-            <h2 id="chal-title" class="mono">Challenges and how I solved them</h2>
+            <h2 id="chal-title" class="mono">{t.chal}</h2>
             <p class="mono dim">({String(p.story.challenges.length).padStart(2, '0')})</p>
           </div>
           <ol class="chal__list">
@@ -174,12 +193,12 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
               <li class="chal__item" data-reveal>
                 <span class="chal__n display">{String(i + 1).padStart(2, '0')}</span>
                 <div class="chal__q">
-                  <p class="mono dim">Challenge</p>
+                  <p class="mono dim">{t.challenge}</p>
                   <p class="chal__text">{c.challenge}</p>
                 </div>
                 <span class="chal__arrow" aria-hidden="true">→</span>
                 <div class="chal__a">
-                  <p class="mono tone">Resolution</p>
+                  <p class="mono tone">{t.resolution}</p>
                   <p class="chal__text">{c.resolution}</p>
                 </div>
               </li>
@@ -188,7 +207,7 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
         </section>
 
         <section class="outc section wrap" aria-labelledby="outc-title">
-          <h2 id="outc-title" class="display outc__title" data-split>What changed</h2>
+          <h2 id="outc-title" class="display outc__title" data-split>{t.changed}</h2>
           <ul class="outc__list">
             {p.story.outcomes.map((o) => (
               <li class="outc__item" data-reveal><span class="outc__mark" aria-hidden="true">✓</span><span>{o}</span></li>
@@ -198,9 +217,9 @@ const shot = p.visual.kind === 'shot' ? p.visual : null;
       </>
     )}
 
-    <nav class="next wrap" aria-label="Next project">
-      <a href={`/work/${next.slug}`} class="next__link" data-cursor="view" data-cursor-text="Next" style={`--tone:${next.tone}`}>
-        <span class="mono dim">Next project / {next.index}</span>
+    <nav class="next wrap" aria-label={t.nextNav}>
+      <a href={routes[lang].caseStudy(next.slug)} class="next__link" data-cursor="view" data-cursor-text={t.next} style={`--tone:${next.tone}`}>
+        <span class="mono dim">{t.nextLabel} / {next.index}</span>
         <span class="display next__title">{next.title}</span>
         <span class="next__bar" aria-hidden="true"><i data-next-bar></i></span>
       </a>

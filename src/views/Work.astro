@@ -1,45 +1,65 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import ProjectVisual from '../../components/ProjectVisual.astro';
-import Archive from '../../components/Archive.astro';
-import { projects, archive } from '../../data/projects';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import Archive from '../components/Archive.astro';
+import { getProjects, getArchive } from '../data/projects.es';
+import { routes, alternatesFor, type Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const projects = getProjects(lang);
+const archive = getArchive(lang);
 
 const kindOf = (slug: string) => (['luxe-beauty-lounge', 'la-aguja-de-oro', 'riskhunter'].includes(slug) ? 'web' : 'system');
 const filters = [
-  { id: 'all', label: 'Everything', n: projects.length },
-  { id: 'system', label: 'Business software', n: projects.filter((p) => kindOf(p.slug) === 'system').length },
-  { id: 'web', label: 'Websites and web apps', n: projects.filter((p) => kindOf(p.slug) === 'web').length },
+  { id: 'all', label: es ? 'Todo' : 'Everything', n: projects.length },
+  { id: 'system', label: es ? 'Software de negocio' : 'Business software', n: projects.filter((p) => kindOf(p.slug) === 'system').length },
+  { id: 'web', label: es ? 'Webs y aplicaciones web' : 'Websites and web apps', n: projects.filter((p) => kindOf(p.slug) === 'web').length },
 ];
+const t = es
+  ? {
+      title: 'Proyectos | Mohamed Aymane El Achiri',
+      description: 'Casos de estudio y proyectos en producción: intranets y CRM, una tienda bilingüe, un TPV para un spa, un SaaS de alquiler, una plataforma de comercio con 341 tests, un juego formativo y webs para negocios locales.',
+      heading: 'Proyectos', accent: 'de punta a punta',
+      lead: 'Software de negocio y webs que he diseñado, construido y puesto en producción. Fíltralos, cambia la vista y abre cualquier caso de estudio.',
+      meta: [`${projects.length} casos de estudio`, `${archive.length - projects.length} más en el archivo`, 'Laravel · Next.js'],
+      hint: ['Pulsa', 'para ir a cualquier sitio'] as [string, string],
+      cases: 'Casos de estudio', filter: 'Filtrar proyectos', layout: 'Vista', grid: 'Cuadrícula', list: 'Lista',
+    }
+  : {
+      title: 'Work | Mohamed Aymane El Achiri',
+      description: 'Case studies and live projects: CRM intranets, a bilingual storefront, a spa point of sale, a rental SaaS, a retail platform with 341 tests, a training game and websites for local businesses.',
+      heading: 'Work', accent: 'end to end',
+      lead: 'Business software and websites I designed, built and shipped. Filter them, switch the view, open any case study.',
+      meta: [`${projects.length} case studies`, `${archive.length - projects.length} more in the archive`, 'Laravel · Next.js'],
+      hint: undefined,
+      cases: 'Case studies', filter: 'Filter projects', layout: 'Layout', grid: 'Grid', list: 'List',
+    };
 ---
-<Base page="work" title="Work | Mohamed Aymane El Achiri" description="Case studies and live projects: CRM intranets, a bilingual storefront, a spa point of sale, a rental SaaS, a retail platform with 341 tests, a training game and websites for local businesses.">
-  <PageHero
-    index="01"
-    title="Work"
-    accent="end to end"
-    lead="Business software and websites I designed, built and shipped. Filter them, switch the view, open any case study."
-    meta={[`${projects.length} case studies`, `${archive.length - projects.length} more in the archive`, 'Laravel · Next.js']}
-  />
+<Base page="work" lang={lang} title={t.title} description={t.description} alternates={alternatesFor('work')}>
+  <PageHero index="01" title={t.heading} accent={t.accent} lead={t.lead} meta={t.meta} hint={t.hint} />
 
-  <section class="wk wrap" aria-label="Case studies">
+  <section class="wk wrap" aria-label={t.cases}>
     <div class="wk__bar">
-      <div class="wk__filters" role="group" aria-label="Filter projects" data-js-only>
+      <div class="wk__filters" role="group" aria-label={t.filter} data-js-only>
         {filters.map((f, i) => (
           <button type="button" class="wk__filter" data-wk-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
             {f.label} <sup class="mono">{String(f.n).padStart(2, '0')}</sup>
           </button>
         ))}
       </div>
-      <div class="wk__views mono" role="group" aria-label="Layout" data-js-only>
-        <button type="button" data-wk-view="grid" aria-pressed="true">Grid</button>
-        <button type="button" data-wk-view="list" aria-pressed="false">List</button>
+      <div class="wk__views mono" role="group" aria-label={t.layout} data-js-only>
+        <button type="button" data-wk-view="grid" aria-pressed="true">{t.grid}</button>
+        <button type="button" data-wk-view="list" aria-pressed="false">{t.list}</button>
       </div>
     </div>
 
     <ul class="wk__grid is-grid" data-wk-grid>
       {projects.map((p) => (
         <li class="wk__item" data-wk-item data-kind={kindOf(p.slug)} style={`--tone:${p.tone}`}>
-          <a href={`/work/${p.slug}`} class="wk__link" data-cursor="view" data-flip-link>
+          <a href={routes[lang].caseStudy(p.slug)} class="wk__link" data-cursor="view" data-flip-link>
             <div class="wk__media" data-flip-media data-tilt>
               <ProjectVisual project={p} />
             </div>
@@ -56,7 +76,7 @@ const filters = [
     </ul>
   </section>
 
-  <Archive />
+  <Archive lang={lang} />
 </Base>
 
 <style>

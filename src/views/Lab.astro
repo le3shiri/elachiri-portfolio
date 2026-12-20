@@ -1,51 +1,68 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { alternatesFor, type Lang } from '../i18n/routes';
 
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
 const swatches = [
-  { id: 'orange', label: 'Orange', fill: '#ff7a2f', bg: '#141b3c' },
-  { id: 'lilac', label: 'Lilas', fill: '#c9b8f5', bg: '#141b3c' },
-  { id: 'night', label: 'Blue nuit', fill: '#141b3c', bg: '#c9b8f5' },
-  { id: 'paper', label: 'Paper', fill: '#f4f0ff', bg: '#ff7a2f' },
+  { id: 'orange', label: es ? 'Naranja' : 'Orange', fill: '#ff7a2f', bg: '#141b3c' },
+  { id: 'lilac', label: es ? 'Lila' : 'Lilac', fill: '#c9b8f5', bg: '#141b3c' },
+  { id: 'night', label: es ? 'Azul noche' : 'Night blue', fill: '#141b3c', bg: '#c9b8f5' },
+  { id: 'paper', label: es ? 'Papel' : 'Paper', fill: '#f4f0ff', bg: '#ff7a2f' },
 ];
+const t = es
+  ? {
+      title: 'Lab | Mohamed Aymane El Achiri', description: 'Un pequeño juguete interactivo de tipografía y luz, hecho con el mismo sistema de animación GSAP que el resto de la web.',
+      accent: 'juega con él', lead: 'Un juguete hecho con el mismo sistema de animación que esta web. Escribe una palabra, estira las letras, mueve la luz.',
+      meta: ['GSAP', 'Fuentes variables', 'Sin más librerías que GSAP'], hint: ['Pulsa', 'para ir a cualquier sitio'] as [string, string],
+      playground: 'Zona de juego de tipografía y luz', move: 'Mueve aquí ✳', word: 'Tu palabra', width: 'Anchura', weight: 'Grosor', light: 'Luz', colour: 'Color',
+      shuffle: 'Mezclar letras', wave: 'Ola', how: 'Cómo funciona',
+      p1: 'La palabra se dibuja dos veces: una en contorno y otra rellena. Un círculo que sigue tu puntero descubre la copia rellena, el mismo truco que el nombre de la página de inicio.',
+      p2: 'La anchura y el grosor mueven directamente los ejes variables de Archivo. Mezclar y ola son líneas de tiempo cortas de GSAP sobre los caracteres separados, que se rehacen cada vez que escribes.',
+    }
+  : {
+      title: 'Lab | Mohamed Aymane El Achiri', description: 'A small interactive type and light toy built with the same GSAP motion system as the rest of the site.',
+      accent: 'play with it', lead: 'A toy built with the same motion system as this site. Type a word, stretch the letters, move the light.',
+      meta: ['GSAP', 'Variable fonts', 'No libraries beyond GSAP'], hint: undefined,
+      playground: 'Type and light playground', move: 'Move here ✳', word: 'Your word', width: 'Width', weight: 'Weight', light: 'Light', colour: 'Colour',
+      shuffle: 'Shuffle letters', wave: 'Wave', how: 'How it works',
+      p1: 'The word is drawn twice: once as an outline, once filled. A circle that follows your pointer reveals the filled copy, the same trick as the name on the home page.',
+      p2: 'Width and weight drive Archivo’s variable axes directly. Shuffle and wave are short GSAP timelines on split characters, rebuilt every time you type.',
+    };
 ---
-<Base page="lab" title="Lab | Mohamed Aymane El Achiri" description="A small interactive type and light toy built with the same GSAP motion system as the rest of the site.">
-  <PageHero
-    index="03"
-    title="Lab"
-    accent="play with it"
-    lead="A toy built with the same motion system as this site. Type a word, stretch the letters, move the light."
-    meta={['GSAP', 'Variable fonts', 'No libraries beyond GSAP']}
-  />
+<Base page="lab" lang={lang} title={t.title} description={t.description} alternates={alternatesFor('lab')}>
+  <PageHero index="03" title="Lab" accent={t.accent} lead={t.lead} meta={t.meta} hint={t.hint} />
 
   <section class="lab wrap" aria-labelledby="lab-title" data-lab>
-    <h2 id="lab-title" class="sr-only">Type and light playground</h2>
+    <h2 id="lab-title" class="sr-only">{t.playground}</h2>
     <div class="lab__stage" data-lab-stage style="--fill:#ff7a2f; --bg:#141b3c">
       <p class="lab__word lab__word--line" aria-hidden="true" data-lab-line>Barcelona</p>
       <p class="lab__word lab__word--lit" data-lab-lit aria-live="polite">Barcelona</p>
-      <span class="lab__hint mono" aria-hidden="true">Move here ✳</span>
+      <span class="lab__hint mono" aria-hidden="true">{t.move}</span>
     </div>
 
     <div class="lab__panel">
       <label class="ctl ctl--text">
-        <span class="mono">Your word</span>
+        <span class="mono">{t.word}</span>
         <input type="text" maxlength="14" value="Barcelona" data-lab-text spellcheck="false" />
       </label>
       <label class="ctl">
-        <span class="mono">Width <b data-lab-out="wdth">110</b></span>
+        <span class="mono">{t.width} <b data-lab-out="wdth">110</b></span>
         <input type="range" min="62" max="125" value="110" data-lab-range="wdth" />
       </label>
       <label class="ctl">
-        <span class="mono">Weight <b data-lab-out="wght">850</b></span>
+        <span class="mono">{t.weight} <b data-lab-out="wght">850</b></span>
         <input type="range" min="300" max="900" value="850" data-lab-range="wght" />
       </label>
       <label class="ctl">
-        <span class="mono">Light <b data-lab-out="light">32</b></span>
+        <span class="mono">{t.light} <b data-lab-out="light">32</b></span>
         <input type="range" min="10" max="60" value="32" data-lab-range="light" />
       </label>
       <div class="ctl">
-        <span class="mono">Colour</span>
-        <div class="sw" role="group" aria-label="Colour">
+        <span class="mono">{t.colour}</span>
+        <div class="sw" role="group" aria-label={t.colour}>
           {swatches.map((s, i) => (
             <button type="button" class="sw__b" data-lab-swatch data-fill={s.fill} data-bg={s.bg} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c:${s.fill}; --b:${s.bg}`}>
               <span class="sr-only">{s.label}</span>
@@ -54,18 +71,18 @@ const swatches = [
         </div>
       </div>
       <div class="ctl ctl--actions">
-        <button class="btn" type="button" data-lab-shuffle data-magnetic>Shuffle letters</button>
-        <button class="btn" type="button" data-lab-wave data-magnetic>Wave</button>
+        <button class="btn" type="button" data-lab-shuffle data-magnetic>{t.shuffle}</button>
+        <button class="btn" type="button" data-lab-wave data-magnetic>{t.wave}</button>
       </div>
     </div>
   </section>
 
-  <section class="lab-note section wrap" aria-label="How it works">
+  <section class="lab-note section wrap" aria-label={t.how}>
     <div class="grid">
-      <p class="mono lab-note__label"><span class="orange">●</span> How it works</p>
+      <p class="mono lab-note__label"><span class="orange">●</span> {t.how}</p>
       <div class="lab-note__text">
-        <p class="lede">The word is drawn twice: once as an outline, once filled. A circle that follows your pointer reveals the filled copy, the same trick as the name on the home page.</p>
-        <p class="dim">Width and weight drive Archivo’s variable axes directly. Shuffle and wave are short GSAP timelines on split characters, rebuilt every time you type.</p>
+        <p class="lede">{t.p1}</p>
+        <p class="dim">{t.p2}</p>
       </div>
     </div>
   </section>

@@ -2,27 +2,60 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { site } from '../data/site';
+import { alternatesFor, type Lang } from '../i18n/routes';
 
-const kinds = ['CRM or intranet', 'Point of sale', 'Business platform', 'Corporate website', 'WordPress multilingual', 'Full-time role', 'Something else'];
-const langs = ['Arabic (RTL)', 'French', 'English', 'Spanish'];
-const timelines = ['As soon as possible', 'In 1 to 3 months', 'Later this year', 'Just exploring'];
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const t = es
+  ? {
+      kinds: ['CRM o intranet', 'Punto de venta', 'Plataforma de negocio', 'Web corporativa', 'WordPress multilingüe', 'Colaboración con agencia', 'Puesto a jornada completa', 'Otra cosa'],
+      langs: ['Árabe (RTL)', 'Francés', 'Inglés', 'Español'],
+      timelines: ['Lo antes posible', 'En 1 a 3 meses', 'Más adelante este año', 'Solo estoy mirando'],
+      title: 'Contacto | Mohamed Aymane El Achiri',
+      description: `Prepara un brief en pocos clics o escribe directamente a ${site.email}. En ${site.city}, respuesta en 24 horas.`,
+      heading: 'Contacto', accent: 'hablemos',
+      lead: 'Elige lo que necesitas, añade una o dos líneas y tu brief llega a mi correo listo para responder. Esta web no guarda nada.',
+      meta: ['Respuesta en 24 horas', site.city, 'En remoto o presencial'],
+      hint: ['Pulsa', 'para ir a cualquier sitio'] as [string, string],
+      builder: 'Generador de brief', q1: '¿Qué vamos a construir?', q1h: 'Elige una o más', q2: '¿En qué idiomas?', q2h: 'Opcional',
+      q3: '¿Para cuándo?', q3h: 'Elige una', q4: 'Sobre ti', q4h: 'Para responderte bien', name: 'Nombre o empresa', namePh: 'Tu nombre',
+      msg: 'Unas palabras sobre el proyecto', msgPh: '¿Qué debe hacer? ¿Quién lo usará cada día?',
+      preview: 'Tu brief, vista previa en directo', previewHead: 'Brief · vista previa', to: 'Para', subject: 'Nuevo proyecto',
+      empty: 'Empieza a elegir a la izquierda y el brief se escribe solo aquí.', send: 'Enviar por correo ↗', copy: 'Copiar brief',
+      note: 'Abre tu propia app de correo con todo rellenado.', direct: 'O escríbeme directamente', spain: 'España',
+      email: 'Correo', phone: 'Teléfono', code: 'Código', copyBtn: 'Copiar',
+    }
+  : {
+      kinds: ['CRM or intranet', 'Point of sale', 'Business platform', 'Corporate website', 'WordPress multilingual', 'Full-time role', 'Something else'],
+      langs: ['Arabic (RTL)', 'French', 'English', 'Spanish'],
+      timelines: ['As soon as possible', 'In 1 to 3 months', 'Later this year', 'Just exploring'],
+      title: 'Contact | Mohamed Aymane El Achiri',
+      description: `Build a project brief in a few clicks, or write directly to ${site.email}. Based in ${site.city}, replies within 24 hours.`,
+      heading: 'Contact', accent: 'let’s talk',
+      lead: 'Pick what you need, add a line or two, and your brief lands in my inbox ready to answer. Nothing is stored on this site.',
+      meta: ['Replies within 24 hours', site.city, 'Remote or on site'],
+      hint: undefined,
+      builder: 'Project brief builder', q1: 'What are we building?', q1h: 'Pick one or more', q2: 'Which languages?', q2h: 'Optional',
+      q3: 'When?', q3h: 'Pick one', q4: 'About you', q4h: 'So I can answer properly', name: 'Name or company', namePh: 'Your name',
+      msg: 'A few words about the project', msgPh: 'What should it do? Who will use it every day?',
+      preview: 'Your brief, live preview', previewHead: 'Brief · preview', to: 'To', subject: 'New project',
+      empty: 'Start picking on the left and the brief writes itself here.', send: 'Send by email ↗', copy: 'Copy brief',
+      note: 'Opens your own mail app with everything filled in.', direct: 'Or reach me directly', spain: 'Spain',
+      email: 'Email', phone: 'Phone', code: 'Code', copyBtn: 'Copy',
+    };
+const { kinds, langs, timelines } = t;
 ---
-<Base page="contact" title="Contact | Mohamed Aymane El Achiri" description={`Build a project brief in a few clicks, or write directly to ${site.email}. Based in ${site.city}, replies within 24 hours.`}>
-  <PageHero
-    index="04"
-    title="Contact"
-    accent="let’s talk"
-    lead="Pick what you need, add a line or two, and your brief lands in my inbox ready to answer. Nothing is stored on this site."
-    meta={['Replies within 24 hours', site.city, 'Remote or on site']}
-  />
+<Base page="contact" lang={lang} title={t.title} description={t.description} alternates={alternatesFor('contact')}>
+  <PageHero index="04" title={t.heading} accent={t.accent} lead={t.lead} meta={t.meta} hint={t.hint} />
 
   <section class="brief wrap" aria-labelledby="brief-title">
-    <h2 id="brief-title" class="sr-only">Project brief builder</h2>
+    <h2 id="brief-title" class="sr-only">{t.builder}</h2>
     <form class="brief__form" data-brief novalidate>
       <div class="brief__progress" aria-hidden="true"><i data-brief-bar></i></div>
 
       <fieldset class="q" data-q>
-        <legend><span class="mono q__n">01</span><span class="q__title">What are we building?</span><span class="mono dim">Pick one or more</span></legend>
+        <legend><span class="mono q__n">01</span><span class="q__title">{t.q1}</span><span class="mono dim">{t.q1h}</span></legend>
         <div class="q__chips">
           {kinds.map((k) => (
             <label class="pick"><input type="checkbox" name="kind" value={k} /><span>{k}</span></label>
@@ -31,7 +64,7 @@ const timelines = ['As soon as possible', 'In 1 to 3 months', 'Later this year',
       </fieldset>
 
       <fieldset class="q" data-q>
-        <legend><span class="mono q__n">02</span><span class="q__title">Which languages?</span><span class="mono dim">Optional</span></legend>
+        <legend><span class="mono q__n">02</span><span class="q__title">{t.q2}</span><span class="mono dim">{t.q2h}</span></legend>
         <div class="q__chips">
           {langs.map((l) => (
             <label class="pick pick--lilac"><input type="checkbox" name="lang" value={l} /><span>{l}</span></label>
@@ -40,7 +73,7 @@ const timelines = ['As soon as possible', 'In 1 to 3 months', 'Later this year',
       </fieldset>
 
       <fieldset class="q" data-q>
-        <legend><span class="mono q__n">03</span><span class="q__title">When?</span><span class="mono dim">Pick one</span></legend>
+        <legend><span class="mono q__n">03</span><span class="q__title">{t.q3}</span><span class="mono dim">{t.q3h}</span></legend>
         <div class="q__chips">
           {timelines.map((t) => (
             <label class="pick"><input type="radio" name="when" value={t} /><span>{t}</span></label>
@@ -49,51 +82,51 @@ const timelines = ['As soon as possible', 'In 1 to 3 months', 'Later this year',
       </fieldset>
 
       <fieldset class="q" data-q>
-        <legend><span class="mono q__n">04</span><span class="q__title">About you</span><span class="mono dim">So I can answer properly</span></legend>
+        <legend><span class="mono q__n">04</span><span class="q__title">{t.q4}</span><span class="mono dim">{t.q4h}</span></legend>
         <div class="q__fields">
-          <label class="field"><span class="mono">Name or company</span><input type="text" name="name" autocomplete="name" placeholder="Your name" /></label>
-          <label class="field field--wide"><span class="mono">A few words about the project</span>
-            <textarea name="msg" rows="5" maxlength="1200" placeholder="What should it do? Who will use it every day?"></textarea>
+          <label class="field"><span class="mono">{t.name}</span><input type="text" name="name" autocomplete="name" placeholder={t.namePh} /></label>
+          <label class="field field--wide"><span class="mono">{t.msg}</span>
+            <textarea name="msg" rows="5" maxlength="1200" placeholder={t.msgPh}></textarea>
             <span class="mono dim field__count" data-brief-count>0 / 1200</span>
           </label>
         </div>
       </fieldset>
     </form>
 
-    <aside class="ticket" aria-label="Your brief, live preview" data-ticket>
+    <aside class="ticket" aria-label={t.preview} data-ticket>
       <div class="ticket__head">
-        <p class="mono">Brief · preview</p>
+        <p class="mono">{t.previewHead}</p>
         <p class="mono" data-brief-pct>0%</p>
       </div>
-      <p class="mono ticket__to">To: {site.email}</p>
-      <p class="ticket__subject display" data-brief-subject>New project</p>
-      <pre class="ticket__body" data-brief-body aria-live="polite">Start picking on the left and the brief writes itself here.</pre>
+      <p class="mono ticket__to">{t.to}: {site.email}</p>
+      <p class="ticket__subject display" data-brief-subject>{t.subject}</p>
+      <pre class="ticket__body" data-brief-body aria-live="polite">{t.empty}</pre>
       <div class="ticket__actions">
-        <a class="btn btn--solid" href={`mailto:${site.email}`} data-brief-send data-magnetic>Send by email ↗</a>
-        <button class="btn" type="button" data-brief-copy>Copy brief</button>
+        <a class="btn btn--solid" href={`mailto:${site.email}`} data-brief-send data-magnetic>{t.send}</a>
+        <button class="btn" type="button" data-brief-copy>{t.copy}</button>
       </div>
-      <p class="mono ticket__note" data-brief-note aria-live="polite">Opens your own mail app with everything filled in.</p>
+      <p class="mono ticket__note" data-brief-note aria-live="polite">{t.note}</p>
     </aside>
   </section>
 
   <section class="direct section wrap" aria-labelledby="direct-title">
     <div class="section-head">
-      <h2 id="direct-title" class="mono"><span class="orange">●</span> Or reach me directly</h2>
-      <p class="mono dim">{site.city}, Spain · {site.timeZone.replace('_', ' ')}</p>
+      <h2 id="direct-title" class="mono"><span class="orange">●</span> {t.direct}</h2>
+      <p class="mono dim">{site.city}, {t.spain} · {site.timeZone.replace('_', ' ')}</p>
     </div>
     <ul class="direct__list">
       <li class="direct__item" data-reveal>
-        <span class="mono dim">Email</span>
+        <span class="mono dim">{t.email}</span>
         <a class="display direct__val" href={`mailto:${site.email}`}>{site.email}</a>
-        <button class="mono direct__copy" type="button" data-copy={site.email}>Copy</button>
+        <button class="mono direct__copy" type="button" data-copy={site.email}>{t.copyBtn}</button>
       </li>
       <li class="direct__item" data-reveal>
-        <span class="mono dim">Phone</span>
+        <span class="mono dim">{t.phone}</span>
         <a class="display direct__val" href={site.phone.href}>{site.phone.display}</a>
-        <button class="mono direct__copy" type="button" data-copy={site.phone.display}>Copy</button>
+        <button class="mono direct__copy" type="button" data-copy={site.phone.display}>{t.copyBtn}</button>
       </li>
       <li class="direct__item" data-reveal>
-        <span class="mono dim">Code</span>
+        <span class="mono dim">{t.code}</span>
         <a class="display direct__val" href={site.github} target="_blank" rel="noopener">github.com/le3shiri</a>
         <span class="mono direct__copy">↗</span>
       </li>

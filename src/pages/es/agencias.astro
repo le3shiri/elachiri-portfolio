@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { site } from '../../data/site';
 import { projects } from '../../data/projects';
+import { routes } from '../../i18n/routes';
 
 // Spanish page for web agencies that need a freelance developer.
 const services = [
@@ -43,9 +44,8 @@ const subject = encodeURIComponent('Colaboración con agencia');
 const mailto = `mailto:${site.email}?subject=${subject}`;
 ---
 <Base
-  page="es"
+  page="agencies"
   lang="es"
-  alternates={{ en: '/', es: '/es/' }}
   title="Desarrollador full-stack freelance para agencias | Laravel y Next.js | Barcelona"
   description="Refuerzo freelance para agencias web: desarrollo en Laravel y Next.js, CRMs, intranets, mantenimiento y webs a medida. Por proyecto, por semanas o en marca blanca. Barcelona."
 >
@@ -109,16 +109,16 @@ const mailto = `mailto:${site.email}?subject=${subject}`;
   <section class="section wrap" aria-labelledby="work-title">
     <div class="section-head">
       <h2 id="work-title" class="mono"><span class="orange">●</span> Proyectos en producción</h2>
-      <a class="mono ulink" href="/work">Ver todos (en inglés) ↗</a>
+      <a class="mono ulink" href={routes.es.work}>Ver todos →</a>
     </div>
     <ul class="pw">
       {work.map((p) => (
         <li class="pw__item" data-reveal>
-          <a class="pw__link" href={`/work/${p.slug}`}>
+          <a class="pw__link" href={routes.es.caseStudy(p.slug)}>
             <span class="mono dim">{p.year}</span>
             <span class="pw__title display">{p.title}</span>
             <span class="pw__text">{featured[p.slug]}</span>
-            <span class="mono orange pw__go">Caso de estudio ↗</span>
+            <span class="mono orange pw__go">Caso de estudio →</span>
           </a>
         </li>
       ))}

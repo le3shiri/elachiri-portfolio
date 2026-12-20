@@ -3,27 +3,44 @@ import Base from '../layouts/Base.astro';
 import ProjectVisual from '../components/ProjectVisual.astro';
 import Process from '../components/Process.astro';
 import Explore from '../components/Explore.astro';
-import { projects } from '../data/projects';
+import { getProjects } from '../data/projects.es';
 import { jsonLdPerson as jsonLd } from '../data/site';
+import { routes, alternatesFor, type Lang } from '../i18n/routes';
 
-const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const r = routes[lang];
+const projects = getProjects(lang);
+
+const words = es
+  ? ['Cero', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce']
+  : ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const countWord = words[projects.length] ?? String(projects.length);
 
 const tapeA = ['Laravel', 'Next.js', 'TypeScript', 'PHP', 'MySQL', 'Livewire', 'Tailwind CSS', 'React'];
-const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', 'Shipped, not mocked'];
+const tapeB = es
+  ? ['De la base de datos a la pantalla', 'De punta a punta', 'Reglas de negocio que aguantan', 'En producción, no maquetas']
+  : ['Database to screen', 'End to end', 'Business rules that hold', 'Shipped, not mocked'];
+const meta = es
+  ? {
+      title: 'Mohamed Aymane El Achiri | Desarrollador full-stack en Barcelona',
+      description: 'Desarrollador full-stack en Barcelona. Hago software de negocio de punta a punta: CRM, intranets, TPV y webs, con back ends en Laravel y front ends rápidos en Next.js.',
+    }
+  : { title: undefined, description: undefined };
 
 ---
-<Base page="home" alternates={{ en: '/', es: '/es/' }}>
+<Base page="home" lang={lang} title={meta.title} description={meta.description} alternates={alternatesFor('home')}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
   <!-- ============ HERO: the name, lit by a moving spotlight ============ -->
   <section class="hero wrap" aria-labelledby="hero-title" data-hero>
-    <h1 id="hero-title" class="sr-only">Mohamed Aymane El Achiri, full-stack developer</h1>
+    <h1 id="hero-title" class="sr-only">Mohamed Aymane El Achiri, {es ? 'desarrollador full-stack' : 'full-stack developer'}</h1>
 
     <div class="hero__meta mono">
-      <p data-hero-meta>Portfolio <span class="orange">/</span> 2025 to 2026</p>
-      <p data-hero-meta class="dim hero__meta-mid">Move the light across the name</p>
-      <p data-hero-meta>(Scroll)</p>
+      <p data-hero-meta>Portfolio <span class="orange">/</span> {es ? '2025 a 2026' : '2025 to 2026'}</p>
+      <p data-hero-meta class="dim hero__meta-mid">{es ? 'Mueve la luz sobre el nombre' : 'Move the light across the name'}</p>
+      <p data-hero-meta>{es ? '(Baja)' : '(Scroll)'}</p>
     </div>
 
     <div class="hero__stage" data-spot aria-hidden="true">
@@ -33,7 +50,7 @@ const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', '
         <span class="hero__name hero__name--lit display" data-hero-name data-spot-lit>Elachiri</span>
       </div>
 
-      <a href="#work" class="badge" data-badge data-magnetic data-cursor="view" data-cursor-text="Work" tabindex="-1">
+      <a href="#work" class="badge" data-badge data-magnetic data-cursor="view" data-cursor-text={es ? 'Proyectos' : 'Work'} tabindex="-1">
         <svg viewBox="0 0 200 200" data-badge-ring>
           <defs><path id="badge-circle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
           <text><textPath href="#badge-circle" startOffset="0" textLength="458" lengthAdjust="spacing">Full-stack ✳ Laravel ✳ Next.js ✳ Barcelona ✳</textPath></text>
@@ -45,14 +62,21 @@ const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', '
     </div>
 
     <div class="hero__foot grid">
-      <p class="hero__role lede" data-hero-line>
-        Full-stack developer. I build business software <span class="serif lilac">end to end</span>,
-        from the database schema to the screen people use every day.
-      </p>
-      <ul class="hero__tags" aria-label="Main stack">
+      {es ? (
+        <p class="hero__role lede" data-hero-line>
+          Desarrollador full-stack. Hago software de negocio <span class="serif lilac">de punta a punta</span>,
+          del esquema de la base de datos a la pantalla que la gente usa cada día.
+        </p>
+      ) : (
+        <p class="hero__role lede" data-hero-line>
+          Full-stack developer. I build business software <span class="serif lilac">end to end</span>,
+          from the database schema to the screen people use every day.
+        </p>
+      )}
+      <ul class="hero__tags" aria-label={es ? 'Stack principal' : 'Main stack'}>
         <li data-hero-meta>Laravel</li><li data-hero-meta>Next.js</li><li data-hero-meta>TypeScript</li>
       </ul>
-      <a href="#work" class="hero__down mono" data-hero-meta>Selected work ↓</a>
+      <a href="#work" class="hero__down mono" data-hero-meta>{es ? 'Proyectos destacados ↓' : 'Selected work ↓'}</a>
     </div>
   </section>
 
@@ -73,51 +97,62 @@ const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', '
   <!-- ============ STATEMENT ============ -->
   <section class="statement section wrap" aria-labelledby="about-title">
     <div class="grid">
-      <p class="statement__label mono" id="about-title"><span class="orange">●</span> About</p>
+      <p class="statement__label mono" id="about-title"><span class="orange">●</span> {es ? 'Sobre mí' : 'About'}</p>
+      {es ? (
+      <p class="statement__text" data-scrub-words>
+        Lo escribo todo. Back ends en Laravel que llevan reglas de negocio reales, como
+        <mark data-mark>stock que caduca</mark>, <mark data-mark>facturas en dos escrituras</mark> y
+        <mark data-mark>permisos para cada rol</mark>, y front ends en Next.js que cargan rápido y se leen bien.
+        Lo que más me importa es lo que nadie ve hasta que se rompe.
+      </p>
+      ) : (
       <p class="statement__text" data-scrub-words>
         I write the whole thing. Laravel back ends that carry real business rules, like
         <mark data-mark>stock that expires</mark>, <mark data-mark>invoices in two scripts</mark> and
         <mark data-mark>permissions for every role</mark>, and Next.js front ends that load fast and read well.
         I care most about the parts nobody sees until they break.
       </p>
+      )}
     </div>
 
     <dl class="facts grid">
       <div class="fact" data-reveal>
-        <dt class="mono dim">Public repositories</dt>
+        <dt class="mono dim">{es ? 'Repositorios públicos' : 'Public repositories'}</dt>
         <dd class="display" data-count="70">70</dd>
       </div>
       <div class="fact fact--lilac" data-reveal>
-        <dt class="mono">Automated tests on LocalMarket</dt>
+        <dt class="mono">{es ? 'Tests automáticos en LocalMarket' : 'Automated tests on LocalMarket'}</dt>
         <dd class="display" data-count="341">341</dd>
       </div>
       <div class="fact" data-reveal>
-        <dt class="mono dim">Builds in this showcase</dt>
-        <dd class="display" data-count="5">05</dd>
+        <dt class="mono dim">{es ? 'Proyectos en este portfolio' : 'Builds in this showcase'}</dt>
+        <dd class="display" data-count={projects.length}>{String(projects.length).padStart(2, '0')}</dd>
       </div>
     </dl>
   </section>
 
-  <Process />
+  <Process lang={lang} />
 
   <!-- ============ SELECTED WORK (horizontal pinned) ============ -->
   <section class="work" id="work" aria-labelledby="work-title" data-hscroll>
     <div class="work__head wrap">
       <div class="section-head" style="margin-bottom:0">
-        <h2 id="work-title" class="mono"><span class="orange">●</span> Selected work</h2>
+        <h2 id="work-title" class="mono"><span class="orange">●</span> {es ? 'Proyectos destacados' : 'Selected work'}</h2>
         <p class="mono dim">(0{projects.length})</p>
       </div>
     </div>
 
     <div class="work__track" data-hscroll-track>
       <div class="work__intro">
-        <p class="display" data-split>{countWord} builds, shipped <span class="serif lilac">end to end</span></p>
-        <p class="mono dim work__hint">Scroll, drag or tab through</p>
+        {es
+          ? <p class="display" data-split>{countWord} proyectos, hechos <span class="serif lilac">de punta a punta</span></p>
+          : <p class="display" data-split>{countWord} builds, shipped <span class="serif lilac">end to end</span></p>}
+        <p class="mono dim work__hint">{es ? 'Desplaza, arrastra o usa el tabulador' : 'Scroll, drag or tab through'}</p>
       </div>
 
       {projects.map((p) => (
         <article class="card" style={`--tone:${p.tone}`} data-card>
-          <a class="card__link" href={`/work/${p.slug}`} data-cursor="view" data-flip-link aria-label={`${p.title}: case study`}>
+          <a class="card__link" href={r.caseStudy(p.slug)} data-cursor="view" data-flip-link aria-label={`${p.title}: ${es ? 'caso de estudio' : 'case study'}`}>
             <span class="card__num display" aria-hidden="true">{p.index}</span>
             <div class="card__frame" data-tilt>
               <div class="card__plate" aria-hidden="true"></div>
@@ -138,15 +173,15 @@ const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', '
       ))}
 
       <div class="work__end">
-        <a href="/work" class="work__more" data-magnetic>
-          <span class="display">More<br />work</span>
-          <span class="mono">All work →</span>
+        <a href={r.work} class="work__more" data-magnetic>
+          {es ? <span class="display">Más<br />proyectos</span> : <span class="display">More<br />work</span>}
+          <span class="mono">{es ? 'Todos los proyectos →' : 'All work →'}</span>
         </a>
       </div>
     </div>
   </section>
 
-  <Explore />
+  <Explore lang={lang} />
 </Base>
 
 <style>
