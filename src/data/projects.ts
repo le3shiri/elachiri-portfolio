@@ -5,7 +5,7 @@
  */
 
 export type Visual =
-  | { kind: 'shot'; desktop: string; second?: string; mobile?: string; alt: string }
+  | { kind: 'shot'; desktop: string; second?: string; mobile?: string; alt: string; note?: string }
   | { kind: 'ledger' }   // LocalMarket: crafted typographic visual (no public deployment)
   | { kind: 'invoice' }; // Projecteur LOGO intranet: crafted bilingual document (private app)
 
@@ -119,8 +119,107 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: 'uryce',
+    slug: 'gobo-africa',
     index: '02',
+    title: 'Gobo Africa',
+    kicker: 'A bilingual storefront and the CRM behind it, for a maker of light projectors',
+    year: '2026',
+    role: 'Full-stack: website, CRM, documentation and deployment',
+    type: 'Storefront + CRM',
+    summary:
+      'A French and Arabic Next.js site that sells LED gobo projectors to shops, homes and factories, connected to a Laravel CRM where the team follows every order, quote and payment. Both apps live in one repository and run on one Hostinger plan.',
+    intro: [
+      'Gobo Africa sells projectors that throw a logo, a pattern or a safety sign onto a floor or a wall. Two very different buyers come to the same brand: factories that need safety signs and a quote, and shops, cafés and homes that want a logo in light and a price.',
+      'I built the public site in Next.js and the CRM in Laravel, wrote the documentation for both, and deployed them on shared hosting. The site sends every order and quote request to the CRM, and the team edits the site’s texts and photos from the CRM, without a developer.',
+    ],
+    stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Laravel 12', 'PHP 8.2', 'MySQL', 'Hostinger'],
+    built: [
+      { title: 'Two spaces on one site', text: 'An entry screen sends factories to a space with quote requests only and no prices, and shops and homes to a space with the catalogue and the cart. It is one code base with one mode, not two sites.' },
+      { title: 'French and Arabic', text: 'Every page exists in both languages. Arabic pages start with /ar and are written right to left. The language button keeps the visitor on the same page.' },
+      { title: 'Cart and cash on delivery', text: 'Each projector in the cart gets its own logo: uploaded now or sent later on WhatsApp. The server reads the prices again before it accepts an order.' },
+      { title: 'Orders that are never lost', text: 'Each order is written to disk first, then sent to the CRM, and sent again until the CRM accepts it. The customer always gets a reference, even when the CRM is slow or down.' },
+      { title: 'Visual editor', text: 'From the CRM, the team opens the site in an editor, clicks a text or a photo, changes it and publishes. Visitors see nothing until “Publier”.' },
+      { title: 'The CRM', text: 'Orders with deposits and balances, customers, products, agent commissions, supplier orders, a prospecting dialer, expenses and a private re-order catalogue for delivered customers.' },
+      { title: 'Search engines and sharing', text: 'A title, description, canonical address and language links on every page, product prices sent to Google, a sitemap with both languages, security headers and a real 404 for unknown pages.' },
+      { title: 'Ask the data', text: 'A read-only connector lets an admin ask Claude questions about sales and customers, for example which cities order most, to plan ads. Access is approved in the CRM and can be cut at once.' },
+    ],
+    facts: [
+      { value: 'FR + AR', label: 'every page, Arabic right to left' },
+      { value: '2', label: 'apps in one repository: site and CRM' },
+      { value: '82', label: 'automated tests on the CRM' },
+    ],
+    story: {
+      problem:
+        'One home page could not serve a factory manager looking for floor safety signs and a café owner who wants a logo at the door. Orders came in by phone and WhatsApp, the CRM sat on shared hosting that can be slow, and every change of text or photo needed a developer.',
+      approach:
+        'I wrote down the two buyers and what each one must never see, then the decisions that follow from them, as short decision records: two spaces on one site, orders written to disk before they are sent, and only the server talks to the CRM. The code followed those decisions.',
+      solution:
+        'A fast bilingual site with two spaces, a cart where each projector carries its own logo, and an order pipeline that keeps trying until the CRM has the order. Behind it, a CRM where the team follows each sale and edits the site in place.',
+      flow: ['Visitor picks factory or decoration', 'Quote request or cart', 'Logo per projector', 'Order saved, then sent', 'Order in the CRM', 'Deposit and delivery', 'Balance and commission'],
+      architecture: [
+        { layer: 'Website', tech: 'Next.js 16 · React 19 · TypeScript', text: 'App Router pages in French and Arabic, server actions for orders and quotes, and Tailwind CSS 4. Light pictures and no video, so it stays fast on a slow phone connection.' },
+        { layer: 'Order outbox', tech: 'Node · files on disk', text: 'Orders and requests are written to a folder outside the app, then sent and retried. The CRM recognises IDs it already has, so a retry never makes a duplicate.' },
+        { layer: 'CRM', tech: 'Laravel 12 · PHP 8.2 · MySQL', text: 'Orders, payments, customers, products, commissions, supplier orders, prospects and site content, with roles and a permission matrix.' },
+        { layer: 'Site ↔ CRM', tech: 'Server-to-server API', text: 'Only the site’s server calls the CRM, with a shared key. The browser never sees the key or the CRM address.' },
+        { layer: 'Brand pack', tech: 'One folder', text: 'Texts, products, photos and brand settings live in one folder that the build copies into place.' },
+        { layer: 'Hosting', tech: 'Hostinger · GitHub Actions', text: 'Both apps on one shared hosting plan. CI builds the site and runs the audit and the lint on every push.' },
+      ],
+      challenges: [
+        { challenge: 'Shared hosting has no queue service and no Redis, and the CRM can be down for a minute. A lost order is a lost sale.', resolution: 'An outbox on disk: write first, send, retry until accepted. Both ends are idempotent, so retries are safe.' },
+        { challenge: 'Factory buyers should not see shop prices, and shop buyers should not wade through industrial pages.', resolution: 'Two spaces in one code base. The factory space has no cart and no prices, only a quote form with a photo of the site.' },
+        { challenge: 'Arabic is not a translation pass: layout, numbers and forms all turn right to left.', resolution: 'Every page is built for both directions from the start, and validation messages come back in the visitor’s language.' },
+        { challenge: 'The team wanted to change texts and photos without waiting for a developer, but without breaking the layout.', resolution: 'A visual editor opened from the CRM with a five-minute link. Texts and photos change, the layout stays fixed, and nothing is public until it is published.' },
+      ],
+      outcomes: [
+        'Orders and quote requests arrive in the CRM with a reference, even when the CRM was down at the time.',
+        'One site serves two very different buyers in two languages.',
+        'The team updates texts, photos, prices and promotions on its own.',
+        'Every feature, decision and deployment step is documented in the repository.',
+      ],
+    },
+    visual: { kind: 'shot', desktop: '/work/gobo-1.jpg', second: '/work/gobo-2.jpg', mobile: '/work/gobo-m.jpg', alt: 'Gobo Africa entry screen: a factory floor with a projected safety sign, and a Moroccan doorway with a projected pattern', note: 'On a phone, the WhatsApp button and “send my logo” stay at the bottom of every product page.' },
+    tone: '#f2b234',
+    repos: [],
+  },
+  {
+    slug: 'spapos',
+    index: '03',
+    title: 'SpaPOS',
+    kicker: 'Point of sale, bookings and reports for a beauty centre in Tangier',
+    year: '2026',
+    role: 'Full-stack development and deployment',
+    type: 'Point of sale + back office',
+    summary:
+      'A Laravel point of sale and back office for Mariposa Beauty Center SPA in Tangier. Staff sign in with a PIN, sell treatments, packages and products, book appointments on a calendar, print receipts and follow the numbers. The interface is in English, Dutch and Moroccan Darija.',
+    intro: [
+      'A beauty centre sells two things at once: time in a treatment room and products on a shelf. The front desk needs to take a booking, ring up a sale and print a receipt in seconds, and the owner needs to know at night what came in, what went out and which treatments sell.',
+      'I built the till, the booking calendar, the catalogue, stock, expenses and reports, with roles for the owner, the front desk and the admin, and deployed it on Hostinger. The screenshots here use invented demo data.',
+    ],
+    stack: ['Laravel 12', 'PHP 8.2', 'MySQL', 'Blade', 'Tailwind CSS 4', 'Vite', 'Chart.js', 'FullCalendar'],
+    built: [
+      { title: 'Till', text: 'Treatments, packages and products on one screen, with a customer picker, a discount field and cash or card.' },
+      { title: 'PIN sign-in', text: 'Staff sign in with a four-digit PIN on a keypad, fast enough for a shared front-desk screen.' },
+      { title: 'Receipts and invoices', text: 'A receipt sized for a thermal printer with the spa’s logo, and printable invoices with payments against them.' },
+      { title: 'Bookings', text: 'Appointments by client, treatment and time, with a month, week and day calendar and a table view with filters.' },
+      { title: 'Packages and catalogue', text: 'Treatments grouped into categories and bundled into packages with their own price and duration.' },
+      { title: 'Stock', text: 'Products with stock movements, manual adjustments and CSV import and export.' },
+      { title: 'Customers and loyalty', text: 'Customer records with their bookings, total spent and loyalty points.' },
+      { title: 'Reports', text: 'Revenue trend, best treatments, expenses, a report per front-desk employee and CSV export.' },
+      { title: 'Roles', text: 'Admin, owner and receptionist, each with its own dashboard and a permission list per role.' },
+      { title: 'Three languages', text: 'English, Dutch and Moroccan Darija, switched from the top bar.' },
+    ],
+    facts: [
+      { value: '3', label: 'roles with their own dashboard' },
+      { value: '3', label: 'interface languages, Darija included' },
+      { value: '57', label: 'routes' },
+    ],
+    visual: { kind: 'shot', desktop: '/work/spapos-1.jpg', second: '/work/spapos-2.jpg', mobile: '/work/spapos-m.jpg', alt: 'SpaPOS admin dashboard with revenue, reservations and a seven-day revenue chart (demo data)', note: 'The owner checks the day’s numbers from a phone. All names and figures here are invented demo data.' },
+    tone: '#e0679a',
+    repos: [],
+  },
+  {
+    slug: 'uryce',
+    index: '04',
     title: 'Uryce',
     kicker: 'A management platform for car-rental agencies',
     year: '2026',
@@ -146,7 +245,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'localmarket',
-    index: '03',
+    index: '05',
     title: 'LocalMarket',
     kicker: 'Online shop, orders, stock and checkout for a neighbourhood grocery',
     year: '2026',
@@ -177,8 +276,41 @@ export const projects: Project[] = [
     repos: [{ label: 'Repository', url: gh('LocalMarketManagment') }],
   },
   {
+    slug: 'riskhunter',
+    index: '06',
+    title: 'RiskHunter',
+    kicker: 'A browser game that teaches workplace risk prevention (PRL) in Spanish',
+    year: '2026',
+    role: 'Design and development, built to order',
+    type: 'Training game',
+    summary:
+      'An interactive game in Spanish about Prevención de Riesgos Laborales. The player inspects an office, a factory or a building site against the clock, finds the hazards and answers a prevention question for each one.',
+    intro: [
+      'Training on workplace risks is often a slide deck that nobody remembers. RiskHunter turns it into an inspection: an illustrated workplace hides hazards, such as a loose cable across a walkway or a blocked fire exit, and the player has to find them before the timer runs out.',
+      'Each hazard opens a short explanation and a multiple-choice question on the right preventive measure. The game was built to order, in Spanish, with a learning section and a clear notice that it does not replace the training required by Ley 31/1995.',
+    ],
+    stack: ['React', 'Vite', 'JavaScript', 'Tailwind CSS', 'Lucide'],
+    built: [
+      { title: 'Three workplaces', text: 'Office, factory and building site, each drawn as a scene with its own hazards.' },
+      { title: 'Three levels', text: 'Easy, medium and hard: 5, 7 or 10 hidden hazards in 60, 90 or 120 seconds.' },
+      { title: 'Scoring', text: '100 points per hazard found, 50 per correct answer and a 200-point bonus for finding them all before time runs out.' },
+      { title: 'Quiz per hazard', text: 'Each hazard explains the risk and asks for the right preventive measure among four answers.' },
+      { title: 'Learn and rules', text: 'A prevention section to read before playing, the full rules, and a history of past games.' },
+      { title: 'One file', text: 'The whole game ships as one HTML file, with sound and a full-screen mode, so any static host can serve it.' },
+    ],
+    facts: [
+      { value: '3', label: 'workplaces to inspect' },
+      { value: '3', label: 'difficulty levels' },
+      { value: '1', label: 'HTML file, no server needed' },
+    ],
+    visual: { kind: 'shot', desktop: '/work/riskhunter-1.jpg', second: '/work/riskhunter-2.jpg', mobile: '/work/riskhunter-m.jpg', alt: 'RiskHunter office scene with hazards to find: a loose cable, a wet floor and a blocked exit', note: 'The game works on a phone too, for a quick round between two sessions of a course.' },
+    tone: '#19c6a7',
+    live: 'https://riskhunter.elachiri.com',
+    repos: [],
+  },
+  {
     slug: 'luxe-beauty-lounge',
-    index: '04',
+    index: '07',
     title: 'Luxe Beauty Lounge',
     kicker: 'Website and booking flow for a spa in Tangier',
     year: '2026',
@@ -203,7 +335,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'la-aguja-de-oro',
-    index: '05',
+    index: '08',
     title: 'La Aguja de Oro',
     kicker: 'Local SEO website for a tailoring workshop in Avilés',
     year: '2026',

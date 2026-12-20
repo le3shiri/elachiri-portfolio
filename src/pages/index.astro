@@ -6,6 +6,9 @@ import Explore from '../components/Explore.astro';
 import { projects } from '../data/projects';
 import { jsonLdPerson as jsonLd } from '../data/site';
 
+const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const countWord = words[projects.length] ?? String(projects.length);
+
 const tapeA = ['Laravel', 'Next.js', 'TypeScript', 'PHP', 'MySQL', 'Livewire', 'Tailwind CSS', 'React'];
 const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', 'Shipped, not mocked'];
 
@@ -108,7 +111,7 @@ const tapeB = ['Database to screen', 'End to end', 'Business rules that hold', '
 
     <div class="work__track" data-hscroll-track>
       <div class="work__intro">
-        <p class="display" data-split>Five builds, shipped <span class="serif lilac">end to end</span></p>
+        <p class="display" data-split>{countWord} builds, shipped <span class="serif lilac">end to end</span></p>
         <p class="mono dim work__hint">Scroll, drag or tab through</p>
       </div>
 
