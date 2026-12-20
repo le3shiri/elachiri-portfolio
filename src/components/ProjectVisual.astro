@@ -26,7 +26,7 @@ const steps = ['pending', 'confirmed', 'in_preparation', 'shipped', 'delivered']
   )}
 
   {v.kind === 'ledger' && (
-    <div class="pv-art" role="img" aria-label="LocalMarket: order states and a stock ledger, set as a printed receipt" data-parallax-img>
+    <div class="pv-art" role="img" aria-label={v.alt ?? 'LocalMarket: order states and a stock ledger, set as a printed receipt'} data-parallax-img>
       <div class="ledger">
         <p class="mono">LocalMarket · Ticket</p>
         <p class="ledger__big display">FEFO</p>
@@ -45,7 +45,7 @@ const steps = ['pending', 'confirmed', 'in_preparation', 'shipped', 'delivered']
   )}
 
   {v.kind === 'invoice' && (
-    <div class="pv-art" role="img" aria-label="Projecteur LOGO intranet: a bilingual French and Arabic invoice from the document studio, with the order pipeline" data-parallax-img>
+    <div class="pv-art" role="img" aria-label={v.alt ?? 'Projecteur LOGO intranet: a bilingual French and Arabic invoice from the document studio, with the order pipeline'} data-parallax-img>
       <div class="inv">
         <div class="inv__head">
           <span class="inv__logo display">P<i>●</i></span>
