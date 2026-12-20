@@ -26,6 +26,9 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # HSTS: browsers remember to use HTTPS for a year. Browsers ignore it on plain HTTP,
+  # and HTTP already redirects to HTTPS above. No `expr=` condition: LiteSpeed may not support it.
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
 
 # Compression
