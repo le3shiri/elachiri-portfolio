@@ -10,15 +10,17 @@ interface Props {
   lead: string;
   meta?: string[];
   tone?: 'orange' | 'lilac';
+  /** Text around the ⌘K key in the top bar. */
+  hint?: [string, string];
 }
-const { index, title, accent, lead, meta = [], tone = 'orange' } = Astro.props;
+const { index, title, accent, lead, meta = [], tone = 'orange', hint = ['Press', 'to jump anywhere'] } = Astro.props;
 // Size the title to its length so every page title fills the width without overflowing.
 const fs = Math.min(19, 92 / (title.length * 1.02));
 ---
 <header class={`ph wrap ph--${tone}`}>
   <div class="ph__top mono">
     <p data-hero-meta><span class="ph__idx">{index}</span> / Elachiri</p>
-    <p data-hero-meta class="dim">Press <kbd>⌘K</kbd> to jump anywhere</p>
+    <p data-hero-meta class="dim">{hint[0]} <kbd>⌘K</kbd> {hint[1]}</p>
   </div>
   <h1 class="ph__title display" style={`--fs:${fs.toFixed(2)}vw`}>
     <span data-hero-name>{title}</span>

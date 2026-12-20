@@ -1,0 +1,184 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { site } from '../../data/site';
+import { projects } from '../../data/projects';
+
+// Spanish page for web agencies that need a freelance developer.
+const services = [
+  { title: 'Back ends en Laravel', text: 'Modelos, reglas de negocio, permisos por rol, APIs REST y paneles de administración con Filament o Livewire.', tags: ['Laravel', 'PHP', 'MySQL'] },
+  { title: 'Fronts en Next.js', text: 'Webs rápidas y con buen SEO en Next.js, React y TypeScript, también en árabe (de derecha a izquierda).', tags: ['Next.js', 'React', 'TypeScript'] },
+  { title: 'CRMs e intranets', text: 'El software interno que tu cliente usa cada día: pedidos, presupuestos, facturas, stock y comisiones.', tags: ['CRM', 'Intranet', 'TPV'] },
+  { title: 'WordPress y webs existentes', text: 'Correcciones, plantillas a medida, migraciones y rendimiento en proyectos que ya están en marcha.', tags: ['WordPress', 'Rendimiento'] },
+  { title: 'Mantenimiento', text: 'Actualizaciones, errores en producción y pequeñas mejoras, con un número de horas al mes.', tags: ['Soporte', 'Actualizaciones'] },
+  { title: 'Despliegues', text: 'cPanel, Hostinger y Vercel, dominios, SSL y CI con GitHub Actions.', tags: ['cPanel', 'Vercel', 'CI'] },
+];
+
+const modes = [
+  { title: 'Por proyecto', text: 'Me pasas el alcance, te doy un plazo y un precio cerrado, y entrego en tu repositorio.' },
+  { title: 'Por semanas', text: 'Me reservas una o varias semanas, a jornada completa o parcial, para lo que tengáis en cola.' },
+  { title: 'Marca blanca', text: 'Trabajo bajo tu nombre: tu cliente habla contigo. Firmo un acuerdo de confidencialidad si lo necesitas.' },
+];
+
+const habits = [
+  { title: 'Git y pull requests', text: 'Una rama por tarea, commits claros y nada directo a main. Tú revisas y fusionas.' },
+  { title: 'Tests y CI', text: 'El código llega comprobado. En LocalMarket, 341 tests automáticos se ejecutan en cada cambio.' },
+  { title: 'Comunicación', text: 'Respuesta en menos de 24 horas, en español, francés o inglés, y un resumen al cerrar cada entrega.' },
+  { title: 'Documentación', text: 'README, guía de despliegue y notas para que tu equipo pueda seguir sin mí.' },
+];
+
+// Real projects only, each with its case study.
+const featured: Record<string, string> = {
+  'projecteur-logo-intranet': 'Intranet y CRM en Laravel 12 para una empresa de proyectores: pedidos, anticipos, facturas, comisiones y roles.',
+  localmarket: 'Tienda online y gestión de stock por lotes para una tienda de barrio, con 341 tests automáticos.',
+  uryce: 'Plataforma SaaS para agencias de alquiler de coches: flota, reservas sin solapes y web de cada agencia.',
+  'la-aguja-de-oro': 'Web en Next.js con SEO local para un taller de costura en Avilés.',
+};
+const work = projects.filter((p) => p.slug in featured);
+
+const subject = encodeURIComponent('Colaboración con agencia');
+const mailto = `mailto:${site.email}?subject=${subject}`;
+---
+<Base
+  page="es"
+  lang="es"
+  alternates={{ en: '/', es: '/es/' }}
+  title="Desarrollador full-stack freelance para agencias | Laravel y Next.js | Barcelona"
+  description="Refuerzo freelance para agencias web: desarrollo en Laravel y Next.js, CRMs, intranets, mantenimiento y webs a medida. Por proyecto, por semanas o en marca blanca. Barcelona."
+>
+  <PageHero
+    index="ES"
+    title="Agencias"
+    accent="refuerzo técnico"
+    hint={['Pulsa', 'para ir a cualquier sitio']}
+    lead={`Soy Mohamed Aymane El Achiri, desarrollador full-stack en ${site.city}. Me sumo a tu equipo cuando el desarrollo crece más rápido que tu plantilla.`}
+    meta={[site.city, 'Remoto o presencial', 'ES · FR · EN · AR']}
+  />
+
+  <section class="section wrap" aria-labelledby="srv-title">
+    <div class="section-head">
+      <h2 id="srv-title" class="mono"><span class="orange">●</span> Qué puedo hacer por tu agencia</h2>
+      <p class="mono dim">(06 servicios)</p>
+    </div>
+    <ul class="srv">
+      {services.map((s, i) => (
+        <li class="srv__item" data-reveal>
+          <span class="mono orange">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="srv__title">{s.title}</h3>
+          <p class="dim">{s.text}</p>
+          <ul class="srv__tags">{s.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="modes-title">
+    <div class="section-head">
+      <h2 id="modes-title" class="mono"><span class="orange">●</span> Cómo podemos trabajar</h2>
+      <p class="mono dim">(03 formas)</p>
+    </div>
+    <ol class="modes">
+      {modes.map((m, i) => (
+        <li class="mode" data-reveal>
+          <span class="mode__n display">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="mode__title display">{m.title}</h3>
+          <p class="mode__text">{m.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="habits-title">
+    <div class="section-head">
+      <h2 id="habits-title" class="mono"><span class="orange">●</span> Cómo trabajo</h2>
+      <p class="mono dim">(04 hábitos)</p>
+    </div>
+    <ul class="habits">
+      {habits.map((h) => (
+        <li class="habit" data-reveal>
+          <h3 class="habit__title">{h.title}</h3>
+          <p class="dim habit__text">{h.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="work-title">
+    <div class="section-head">
+      <h2 id="work-title" class="mono"><span class="orange">●</span> Proyectos en producción</h2>
+      <a class="mono ulink" href="/work">Ver todos (en inglés) ↗</a>
+    </div>
+    <ul class="pw">
+      {work.map((p) => (
+        <li class="pw__item" data-reveal>
+          <a class="pw__link" href={`/work/${p.slug}`}>
+            <span class="mono dim">{p.year}</span>
+            <span class="pw__title display">{p.title}</span>
+            <span class="pw__text">{featured[p.slug]}</span>
+            <span class="mono orange pw__go">Caso de estudio ↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap cta" aria-labelledby="cta-title">
+    <h2 id="cta-title" class="cta__title display">Cuéntame qué tenéis <span class="serif">entre manos</span></h2>
+    <p class="lede cta__lead">Un par de líneas sobre el proyecto, el stack y el plazo. Te respondo en menos de 24 horas.</p>
+    <div class="cta__actions">
+      <a class="btn btn--solid" href={mailto} data-magnetic>Escríbeme ↗</a>
+      <a class="btn" href={site.phone.href} data-magnetic>{site.phone.display}</a>
+      <a class="btn" href={site.github} target="_blank" rel="noopener" data-magnetic>GitHub ↗</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .srv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .srv__item { border: 1px solid var(--line-strong); border-radius: 24px; padding: 24px; display: grid; gap: 12px; align-content: start; }
+  .srv__item:first-child { background: var(--lilac); color: var(--ink); border-color: var(--lilac); }
+  .srv__item:first-child .dim { color: rgba(20, 27, 60, .72); }
+  .srv__item:first-child .chip { border-color: rgba(20, 27, 60, .35); }
+  .srv__item:first-child .orange { color: var(--ink); }
+  .srv__title { font-size: clamp(20px, 1.6vw, 26px); font-weight: 600; font-variation-settings: 'wdth' 90; letter-spacing: -0.015em; line-height: 1.1; }
+  .srv__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .mode { border-radius: 28px; padding: clamp(22px, 2.6vw, 40px); display: grid; gap: 18px; align-content: start; min-height: 320px; background: var(--ink-3); border: 1px solid var(--line-strong); }
+  .mode:nth-child(1) { background: var(--orange); color: var(--ink); border-color: var(--orange); }
+  .mode:nth-child(2) { background: var(--lilac); color: var(--ink); border-color: var(--lilac); }
+  .mode__n { font-size: clamp(44px, 5vw, 88px); line-height: .8; }
+  .mode__title { font-size: clamp(32px, 3.4vw, 60px); line-height: .9; }
+  .mode__text { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; }
+
+  .habits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); }
+  .habit { border-top: 1px solid var(--line-strong); padding-top: 18px; display: grid; gap: 10px; align-content: start; }
+  .habit__title { font-size: clamp(20px, 1.6vw, 26px); font-weight: 600; font-variation-settings: 'wdth' 90; letter-spacing: -0.015em; }
+  .habit__text { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5; }
+
+  .pw { border-top: 1px solid var(--line); }
+  .pw__link {
+    display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--gutter); align-items: baseline;
+    padding-block: clamp(20px, 3.4vh, 34px); border-bottom: 1px solid var(--line); transition: color .35s;
+  }
+  .pw__link:hover .pw__title { color: var(--orange); }
+  .pw__title { font-size: clamp(26px, 3vw, 52px); line-height: .95; transition: color .35s; }
+  .pw__text { font-size: clamp(16px, 1.25vw, 20px); line-height: 1.45; }
+
+  .cta { display: grid; gap: 28px; }
+  .cta__title { font-size: clamp(44px, 8vw, 150px); line-height: .86; max-width: 14ch; }
+  .cta__title .serif { text-transform: none; color: var(--lilac); }
+  .cta__lead { max-width: 40ch; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 1023px) {
+    .srv, .modes { grid-template-columns: 1fr 1fr; }
+    .habits { grid-template-columns: 1fr 1fr; row-gap: 32px; }
+    .pw__link { grid-template-columns: 60px minmax(0, 1fr); }
+    .pw__text, .pw__go { grid-column: 2; }
+  }
+  @media (max-width: 600px) {
+    .srv, .modes, .habits { grid-template-columns: 1fr; }
+    .mode { min-height: 0; }
+  }
+</style>

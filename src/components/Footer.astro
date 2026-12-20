@@ -1,40 +1,66 @@
 ---
-const year = new Date().getFullYear();
 import { site } from '../data/site';
+
+interface Props {
+  lang?: 'en' | 'es';
+}
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const year = new Date().getFullYear();
 const { email, phone } = site;
+const t = es
+  ? {
+      row: '(Contacto) · Disponible', city: `${site.city}, España · respuesta en 24 horas`, orb: ['Escríbeme', '↗'],
+      ask: 'Agencias, software a medida, CRMs, TPV y webs', big: ['Lo', 'hacemos', 'bien'], phone: 'Teléfono', code: 'Código',
+      mail: 'Escríbeme', top: 'Volver arriba', made: 'Diseñado y programado a mano.',
+    }
+  : {
+      row: '(Contact) · Available for work', city: `${site.city}, Spain · replies within 24 hours`, orb: ['Write to', 'me ↗'],
+      ask: 'Full-time roles, business platforms, CRMs, POS and websites', big: ['', '', ''], phone: 'Phone', code: 'Code',
+      mail: 'Email me', top: 'Back to top', made: 'Designed and built by hand.',
+    };
 ---
 <footer class="footer" id="contact" data-footer>
   <div class="footer__row mono dim">
-    <span>(Contact) · Available for work</span>
-    <span>{site.city}, Spain · replies within 24 hours</span>
+    <span>{t.row}</span>
+    <span>{t.city}</span>
   </div>
 
   <a class="footer__orb" href={`mailto:${email}`} data-magnetic data-footer-orb aria-label={`Email ${email}`}>
-    Write to<br />me ↗
+    {t.orb[0]}<br />{t.orb[1]}
   </a>
 
   <div class="footer__ask" data-footer-inner>
-    <p class="mono dim" style="margin-bottom:2vh">Full-time roles, business platforms, CRMs, POS and websites</p>
+    <p class="mono dim" style="margin-bottom:2vh">{t.ask}</p>
     <a class="footer__big display" href={`mailto:${email}`} data-cursor="open" data-cursor-text="Email">
-      <span data-footer-line style="display:block">Let’s <span class="serif">build</span></span>
-      <span data-footer-line style="display:block">it right</span>
+      {es ? (
+        <>
+          <span data-footer-line style="display:block">{t.big[0]} <span class="serif">{t.big[1]}</span></span>
+          <span data-footer-line style="display:block">{t.big[2]}</span>
+        </>
+      ) : (
+        <>
+          <span data-footer-line style="display:block">Let’s <span class="serif">build</span></span>
+          <span data-footer-line style="display:block">it right</span>
+        </>
+      )}
     </a>
     <ul class="footer__contact">
       <li><span class="mono dim">Email</span><a class="ulink" href={`mailto:${email}`}>{email}</a></li>
-      <li><span class="mono dim">Phone</span><a class="ulink" href={phone.href}>{phone.display}</a></li>
-      <li><span class="mono dim">Code</span><a class="ulink" href="https://github.com/le3shiri" target="_blank" rel="noopener">github.com/le3shiri</a></li>
+      <li><span class="mono dim">{t.phone}</span><a class="ulink" href={phone.href}>{phone.display}</a></li>
+      <li><span class="mono dim">{t.code}</span><a class="ulink" href="https://github.com/le3shiri" target="_blank" rel="noopener">github.com/le3shiri</a></li>
     </ul>
   </div>
 
   <div class="footer__row">
     <div class="footer__links mono">
       <a class="btn" href={`mailto:${email}`} data-magnetic>
-        Email me
+        {t.mail}
         <svg class="btn__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
       </a>
-      <button class="btn" type="button" data-to-top data-magnetic>Back to top</button>
+      <button class="btn" type="button" data-to-top data-magnetic>{t.top}</button>
     </div>
-    <p class="mono mute">© {year} Mohamed Aymane El Achiri. Designed and built by hand.</p>
+    <p class="mono mute">© {year} Mohamed Aymane El Achiri. {t.made}</p>
   </div>
 </footer>
 
