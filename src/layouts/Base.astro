@@ -9,8 +9,11 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  page: 'home' | 'case' | 'error' | 'work' | 'about' | 'lab' | 'contact';
+  page: 'home' | 'case' | 'error' | 'work' | 'about' | 'lab' | 'contact' | 'es';
   tone?: string;
+  lang?: 'en' | 'es';
+  /** Same page in the other language, for hreflang links. */
+  alternates?: { en: string; es: string };
 }
 const {
   title = 'Mohamed Aymane El Achiri | Full-stack developer',
@@ -18,7 +21,10 @@ const {
   image = '/work/projecteur-1.jpg',
   page,
   tone,
+  lang = 'en',
+  alternates,
 } = Astro.props;
+const es = lang === 'es';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const nav = [
@@ -27,12 +33,14 @@ const nav = [
   { label: 'About', href: '/about', key: 'about' },
   { label: 'Lab', href: '/lab', key: 'lab' },
   { label: 'Contact', href: '/contact', key: 'contact' },
+  es ? { label: 'EN', href: '/', key: 'en' } : { label: 'ES', href: '/es/', key: 'es' },
 ];
 const isCurrent = (key: string) => key === page || (key === 'work' && page === 'case');
 // Command palette entries: pages, case studies, sections and actions.
 const commands = [
   ...nav.map((n) => ({ group: 'Pages', label: n.label, href: n.href, hint: 'Page' })),
   ...projects.map((p) => ({ group: 'Case studies', label: p.title, href: `/work/${p.slug}`, hint: p.type })),
+  { group: 'Pages', label: 'Para agencias (español)', href: '/es/', hint: 'ES' },
   { group: 'Sections', label: 'How I build', href: '/#process', hint: 'Home' },
   { group: 'Sections', label: 'Experience at Ladrissi', href: '/about#experience', hint: 'About' },
   { group: 'Sections', label: 'Code footprint', href: '/about#footprint', hint: 'About' },
@@ -44,15 +52,23 @@ const commands = [
 ];
 ---
 <!doctype html>
-<html lang="en" data-page={page} style={tone ? `--tone:${tone}` : undefined}>
+<html lang={lang} data-page={page} style={tone ? `--tone:${tone}` : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="en" href={new URL(alternates.en, Astro.site)} />
+        <link rel="alternate" hreflang="es" href={new URL(alternates.es, Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.site)} />
+      </>
+    )}
     <meta name="theme-color" content="#141b3c" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={es ? 'es_ES' : 'en_GB'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
@@ -83,7 +99,7 @@ const commands = [
     </script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{es ? 'Saltar al contenido' : 'Skip to content'}</a>
 
     <div class="backdrop" aria-hidden="true">
       <div class="backdrop__cols">{Array.from({ length: 12 }).map(() => <span />)}</div>
@@ -176,7 +192,7 @@ const commands = [
       <slot />
     </main>
 
-    <Footer />
+    <Footer lang={lang} />
 
     <div class="grain" aria-hidden="true"></div>
 

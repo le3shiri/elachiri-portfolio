@@ -27,6 +27,7 @@ Type: Archivo (variable width axis: expanded for display, condensed for prose), 
 | `/about` | Story, approach, Ladrissi experience, languages, GitHub code footprint, stack filter |
 | `/lab` | Type-and-light toy: type a word, change width and weight axes, light size, colours, shuffle and wave |
 | `/contact` | Brief builder: pick what you need and it writes a ready-to-send email (mailto, nothing stored), plus copy buttons |
+| `/es/` | Spanish page for web agencies: services, ways to collaborate (per project, per week, white label), way of working, real projects and contact. Linked from the nav (ES / EN) with hreflang to `/` |
 
 Everywhere: **Ctrl/⌘ + K** opens a command palette (pages, case studies, sections, copy email, open GitHub).
 
