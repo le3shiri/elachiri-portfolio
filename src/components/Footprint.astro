@@ -1,24 +1,33 @@
 ---
 import { github } from '../data/github';
+import type { Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const t = es
+  ? { title: 'Huella en GitHub', snap: 'captura', repos: 'repositorios públicos desde', since: 'octubre de 2024', langCap: 'Lenguaje principal por repositorio', yearCap: 'Repositorios creados por año', notes: { 'from October': 'desde octubre', 'to November': 'hasta noviembre' } as Record<string, string>, none: 'Docs / sin código detectado' }
+  : { title: 'Code footprint', snap: 'snapshot', repos: 'public repositories since', since: github.since, langCap: 'Primary language per repository', yearCap: 'Repositories created per year', notes: {} as Record<string, string>, none: 'Docs / no code detected' };
+const langName = (l: string) => (l === 'Docs / no code detected' ? t.none : l);
 const langMax = Math.max(...github.languages.map((l) => l.n));
 const yearMax = Math.max(...github.byYear.map((y) => y.n));
 ---
   <!-- ============ CODE FOOTPRINT (real GitHub data) ============ -->
   <section class="footprint section wrap" id="footprint" aria-labelledby="footprint-title">
     <div class="section-head">
-      <h2 id="footprint-title" class="mono"><span class="orange">●</span> Code footprint</h2>
-      <p class="mono dim">github.com/le3shiri · snapshot {github.capturedOn}</p>
+      <h2 id="footprint-title" class="mono"><span class="orange">●</span> {t.title}</h2>
+      <p class="mono dim">github.com/le3shiri · {t.snap} {github.capturedOn}</p>
     </div>
 
     <div class="fp grid">
       <div class="fp__total">
         <p class="fp__big display" data-count={github.total}>{github.total}</p>
-        <p class="lede">public repositories since <span class="serif lilac">{github.since}</span></p>
+        <p class="lede">{t.repos} <span class="serif lilac">{t.since}</span></p>
       </div>
 
       <div class="fp__langs">
-        <p class="mono dim fp__cap">Primary language per repository</p>
-        <div class="fp__bar" role="img" aria-label={github.languages.map((l) => `${l.lang}: ${l.n}`).join(', ')} data-bars>
+        <p class="mono dim fp__cap">{t.langCap}</p>
+        <div class="fp__bar" role="img" aria-label={github.languages.map((l) => `${langName(l.lang)}: ${l.n}`).join(', ')} data-bars>
           {github.languages.map((l) => (
             <span class={`fp__seg fp__seg--${l.tone}`} style={`flex:${l.n}`} data-bar-seg></span>
           ))}
@@ -27,7 +36,7 @@ const yearMax = Math.max(...github.byYear.map((y) => y.n));
           {github.languages.map((l) => (
             <li data-reveal>
               <span class={`fp__dot fp__seg--${l.tone}`}></span>
-              <span class="fp__lang">{l.lang}</span>
+              <span class="fp__lang">{langName(l.lang)}</span>
               <span class="fp__track"><i style={`width:${(l.n / langMax) * 100}%`} class={`fp__seg--${l.tone}`} data-bar-line></i></span>
               <span class="mono fp__n">{String(l.n).padStart(2, '0')}</span>
             </li>
@@ -35,15 +44,15 @@ const yearMax = Math.max(...github.byYear.map((y) => y.n));
         </ul>
       </div>
 
-      <div class="fp__years" aria-label="Repositories created per year">
-        <p class="mono dim fp__cap">Repositories created per year</p>
+      <div class="fp__years" aria-label={t.yearCap}>
+        <p class="mono dim fp__cap">{t.yearCap}</p>
         <div class="fp__cols">
           {github.byYear.map((y) => (
             <div class="fp__col">
               <span class="fp__colval display">{y.n}</span>
               <span class="fp__colbar" style={`height:${(y.n / yearMax) * 100}%`} data-bar-col></span>
               <span class="mono">{y.year}</span>
-              <span class="mono dim fp__note">{y.note || ' '}</span>
+              <span class="mono dim fp__note">{(y.note && (t.notes[y.note] ?? y.note)) || ' '}</span>
             </div>
           ))}
         </div>

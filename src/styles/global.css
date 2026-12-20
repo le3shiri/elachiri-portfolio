@@ -235,14 +235,14 @@ html.nav-dark .progress, html.menu-open .progress { color: var(--ink); }
   clip-path: inset(0 0 100% 0); visibility: hidden;
   display: grid; grid-template-rows: 1fr auto; padding: calc(var(--nav-h) + 4vh) var(--gutter) var(--gutter);
 }
-.menu__list { align-self: center; }
+.menu__list { align-self: center; min-width: 0; }
 .menu__list li { overflow: hidden; border-top: 1px solid rgba(20, 27, 60, .18); }
 .menu__list li:last-child { border-bottom: 1px solid rgba(20, 27, 60, .18); }
 .menu__link {
   display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
   padding-block: 1.2vh;
 }
-.menu__link .display { font-size: clamp(48px, 10.5vh, 132px); transition: letter-spacing .6s var(--ease-out), color .3s; }
+.menu__link .display { font-size: clamp(34px, min(9.5vh, 10.5vw), 132px); transition: letter-spacing .6s var(--ease-out), color .3s; }
 .menu__link:hover .display, .menu__link:focus-visible .display { letter-spacing: -0.02em; color: var(--orange); font-style: italic; }
 .menu__foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 

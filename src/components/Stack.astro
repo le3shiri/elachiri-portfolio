@@ -1,6 +1,17 @@
 ---
 import { capabilities } from '../data/projects';
-const groups = [
+import type { Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const groups = es ? [
+  { id: 'all', label: 'Todo' },
+  { id: 'back', label: 'Back end' },
+  { id: 'front', label: 'Front end' },
+  { id: 'data', label: 'Datos' },
+  { id: 'ops', label: 'Entrega' },
+] : [
   { id: 'all', label: 'All' },
   { id: 'back', label: 'Back end' },
   { id: 'front', label: 'Front end' },
@@ -13,13 +24,15 @@ const groups = [
     <div class="wrap">
       <div class="section-head">
         <h2 id="stack-title" class="mono"><span class="orange">●</span> Stack</h2>
-        <p class="mono dim">From the repositories and client work, not a wish list</p>
+        <p class="mono dim">{es ? 'Sacado de los repositorios y del trabajo con clientes, no una lista de deseos' : 'From the repositories and client work, not a wish list'}</p>
       </div>
-      <p class="stack__lead display" data-split>The tools behind <span class="serif lilac">every</span> build</p>
+      {es
+        ? <p class="stack__lead display" data-split>Las herramientas de <span class="serif lilac">cada</span> proyecto</p>
+        : <p class="stack__lead display" data-split>The tools behind <span class="serif lilac">every</span> build</p>}
     </div>
 
     <div class="wrap stack__body grid">
-      <div class="stack__filters" data-js-only role="group" aria-label="Filter technologies">
+      <div class="stack__filters" data-js-only role="group" aria-label={es ? 'Filtrar tecnologías' : 'Filter technologies'}>
         {groups.map((g, i) => (
           <button class="filter mono" type="button" data-filter={g.id} aria-pressed={i === 0 ? 'true' : 'false'}>
             {g.label}

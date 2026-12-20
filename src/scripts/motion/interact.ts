@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { Observer } from 'gsap/Observer';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MQ, type Module } from './env';
+import { MQ, isEs, type Module } from './env';
 import { flipTo, shutterTo } from './intro';
 
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(s));
@@ -37,7 +37,7 @@ const menu: Module = (env) => {
   const set = (v: boolean) => {
     open = v;
     toggle.setAttribute('aria-expanded', String(v));
-    if (label) label.textContent = v ? 'Close' : 'Menu';
+    if (label) label.textContent = (v ? label.dataset.openLabel : label.dataset.closedLabel) ?? (v ? 'Close' : 'Menu');
     env.html.classList.toggle('menu-open', v);
     outside.forEach((n) => n.toggleAttribute('inert', v));
   };
@@ -120,7 +120,7 @@ const cursor: Module = (env) => {
     el.classList.remove('is-view', 'is-open', 'is-link');
     if (ctx) {
       el.classList.add(ctx.dataset.cursor === 'open' ? 'is-open' : 'is-view');
-      if (labelEl) labelEl.textContent = ctx.dataset.cursorText ?? (ctx.dataset.cursor === 'open' ? 'Open' : 'View');
+      if (labelEl) labelEl.textContent = ctx.dataset.cursorText ?? (ctx.dataset.cursor === 'open' ? (isEs() ? 'Abrir' : 'Open') : (isEs() ? 'Ver' : 'View'));
     } else if (t.closest('a, button')) el.classList.add('is-link');
   }, env);
   listen(window, 'mousedown', () => gsap.to(ring, { scale: 0.8, duration: 0.2 }), env);
@@ -372,7 +372,7 @@ const commandPalette: Module = (env) => {
     if (el.dataset.action === 'copy-email') {
       const email = el.querySelector('.cmdk__hint')?.textContent ?? '';
       navigator.clipboard?.writeText(email).then(
-        () => { if (toast) toast.textContent = 'Email copied'; },
+        () => { if (toast) toast.textContent = isEs() ? 'Correo copiado' : 'Email copied'; },
         () => { if (toast) toast.textContent = email; },
       );
       return;
