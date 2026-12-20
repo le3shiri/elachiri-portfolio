@@ -5,14 +5,14 @@ import ProjectVisual from '../../components/ProjectVisual.astro';
 import Archive from '../../components/Archive.astro';
 import { projects, archive } from '../../data/projects';
 
-const kindOf = (slug: string) => (['luxe-beauty-lounge', 'la-aguja-de-oro'].includes(slug) ? 'web' : 'system');
+const kindOf = (slug: string) => (['luxe-beauty-lounge', 'la-aguja-de-oro', 'riskhunter'].includes(slug) ? 'web' : 'system');
 const filters = [
   { id: 'all', label: 'Everything', n: projects.length },
   { id: 'system', label: 'Business software', n: projects.filter((p) => kindOf(p.slug) === 'system').length },
-  { id: 'web', label: 'Websites', n: projects.filter((p) => kindOf(p.slug) === 'web').length },
+  { id: 'web', label: 'Websites and web apps', n: projects.filter((p) => kindOf(p.slug) === 'web').length },
 ];
 ---
-<Base page="work" title="Work | Mohamed Aymane El Achiri" description="Case studies and live projects: a CRM intranet, a rental SaaS, a retail platform with 341 tests, and websites for local businesses.">
+<Base page="work" title="Work | Mohamed Aymane El Achiri" description="Case studies and live projects: CRM intranets, a bilingual storefront, a spa point of sale, a rental SaaS, a retail platform with 341 tests, a training game and websites for local businesses.">
   <PageHero
     index="01"
     title="Work"
