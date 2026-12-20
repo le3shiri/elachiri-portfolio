@@ -9,6 +9,7 @@ export const site = {
   email: 'mohamedaymaneelachiri@gmail.com',
   phone: { display: '+34 641 649 251', href: 'tel:+34641649251' },
   github: 'https://github.com/le3shiri',
+  cv: '/cv-mohamed-aymane-el-achiri.pdf',
   url: 'https://elachiri.com',
 };
 
