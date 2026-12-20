@@ -27,18 +27,21 @@ Type: Archivo (variable width axis: expanded for display, condensed for prose), 
 | `/about` | Story, approach, Ladrissi experience, languages, GitHub code footprint, stack filter |
 | `/lab` | Type-and-light toy: type a word, change width and weight axes, light size, colours, shuffle and wave |
 | `/contact` | Brief builder: pick what you need and it writes a ready-to-send email (mailto, nothing stored), plus copy buttons |
-| `/es/` | Spanish page for web agencies: services, ways to collaborate (per project, per week, white label), way of working, real projects and contact. Linked from the nav (ES / EN) with hreflang to `/` |
+| `/es/`, `/es/proyectos`, `/es/proyectos/[slug]`, `/es/sobre-mi`, `/es/lab`, `/es/contacto` | Full Spanish version of every page above. The nav switch (EN / ES) goes to the same page in the other language, and each page has `hreflang` links to its twin |
+| `/es/agencias` | Spanish page for web agencies: services, ways to collaborate (per project, per week, white label), way of working, real projects and contact. Spanish only |
 
-Everywhere: **Ctrl/⌘ + K** opens a command palette (pages, case studies, sections, copy email, open GitHub).
+Everywhere: **Ctrl/⌘ + K** opens a command palette (pages, case studies, sections, copy email, download CV, open GitHub), in the page language.
 
 ## Structure
 
 ```
 src/data/projects.ts        all content (verified against GitHub, see header comment)
+src/data/projects.es.ts     Spanish text for every project, merged over projects.ts by getProjects(lang)
+src/i18n/routes.ts          English and Spanish paths, and the hreflang pairs for each page
 src/layouts/Base.astro      head/SEO, nav, menu, cursor, preloader, shutter, footer
 src/components/ProjectVisual.astro   real screenshot or a crafted typographic visual
-src/pages/index.astro       hero, statement, pinned work, archive, stack
-src/pages/work/[slug].astro case studies (static paths from the data file)
+src/views/*.astro           each page's markup, with a lang prop ('en' or 'es')
+src/pages/                  thin wrappers: /… renders a view in English, /es/… in Spanish
 src/scripts/motion/
   env.ts       shared types + media queries
   core.ts      boot: plugins, Lenis <-> ScrollTrigger sync, one gsap.context, destroy()

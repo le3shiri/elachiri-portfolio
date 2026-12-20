@@ -3,15 +3,16 @@ import '../styles/global.css';
 import 'lenis/dist/lenis.css';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
-import { projects } from '../data/projects';
+import { getProjects } from '../data/projects.es';
+import { routes, agenciesPath, type Lang } from '../i18n/routes';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
-  page: 'home' | 'case' | 'error' | 'work' | 'about' | 'lab' | 'contact' | 'es';
+  page: 'home' | 'case' | 'error' | 'work' | 'about' | 'lab' | 'contact' | 'agencies';
   tone?: string;
-  lang?: 'en' | 'es';
+  lang?: Lang;
   /** Same page in the other language, for hreflang links. */
   alternates?: { en: string; es: string };
 }
@@ -27,28 +28,37 @@ const {
 const es = lang === 'es';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
+const r = routes[lang];
+const other = es ? 'en' : 'es';
+// The language switch goes to the same page in the other language when there is one.
+const switchHref = alternates ? alternates[other] : routes[other].home;
 const nav = [
-  { label: 'Home', href: '/', key: 'home' },
-  { label: 'Work', href: '/work', key: 'work' },
-  { label: 'About', href: '/about', key: 'about' },
-  { label: 'Lab', href: '/lab', key: 'lab' },
-  { label: 'Contact', href: '/contact', key: 'contact' },
-  es ? { label: 'EN', href: '/', key: 'en' } : { label: 'ES', href: '/es/', key: 'es' },
+  { label: es ? 'Inicio' : 'Home', href: r.home, key: 'home' },
+  { label: es ? 'Proyectos' : 'Work', href: r.work, key: 'work' },
+  { label: es ? 'Sobre mí' : 'About', href: r.about, key: 'about' },
+  { label: 'Lab', href: r.lab, key: 'lab' },
+  { label: es ? 'Contacto' : 'Contact', href: r.contact, key: 'contact' },
+  ...(es ? [{ label: 'Agencias', href: agenciesPath, key: 'agencies' }] : []),
+  { label: es ? 'EN' : 'ES', href: switchHref, key: other, hreflang: other },
 ];
 const isCurrent = (key: string) => key === page || (key === 'work' && page === 'case');
 // Command palette entries: pages, case studies, sections and actions.
+const g = es
+  ? { pages: 'Páginas', page: 'Página', cases: 'Casos de estudio', sections: 'Secciones', actions: 'Acciones' }
+  : { pages: 'Pages', page: 'Page', cases: 'Case studies', sections: 'Sections', actions: 'Actions' };
 const commands = [
-  ...nav.map((n) => ({ group: 'Pages', label: n.label, href: n.href, hint: 'Page' })),
-  ...projects.map((p) => ({ group: 'Case studies', label: p.title, href: `/work/${p.slug}`, hint: p.type })),
-  { group: 'Pages', label: 'Para agencias (español)', href: '/es/', hint: 'ES' },
-  { group: 'Sections', label: 'How I build', href: '/#process', hint: 'Home' },
-  { group: 'Sections', label: 'Experience at Ladrissi Com', href: '/about#experience', hint: 'About' },
-  { group: 'Sections', label: 'Code footprint', href: '/about#footprint', hint: 'About' },
-  { group: 'Sections', label: 'Archive', href: '/work#archive', hint: 'Work' },
-  { group: 'Actions', label: 'Copy my email', action: 'copy-email', hint: site.email },
-  { group: 'Actions', label: 'Send an email', href: `mailto:${site.email}`, hint: 'Opens your mail app' },
-  { group: 'Actions', label: 'Open GitHub', href: site.github, hint: 'github.com/le3shiri', external: true },
-  { group: 'Actions', label: 'Build a project brief', href: '/contact', hint: 'Contact' },
+  ...nav.map((n) => ({ group: g.pages, label: n.label, href: n.href, hint: g.page })),
+  ...getProjects(lang).map((p) => ({ group: g.cases, label: p.title, href: r.caseStudy(p.slug), hint: p.type })),
+  ...(es ? [] : [{ group: g.pages, label: 'Para agencias (español)', href: agenciesPath, hint: 'ES' }]),
+  { group: g.sections, label: es ? 'Cómo trabajo' : 'How I build', href: `${r.home}#process`, hint: nav[0].label },
+  { group: g.sections, label: es ? 'Experiencia en Ladrissi Com' : 'Experience at Ladrissi Com', href: `${r.about}#experience`, hint: nav[2].label },
+  { group: g.sections, label: es ? 'Huella en GitHub' : 'Code footprint', href: `${r.about}#footprint`, hint: nav[2].label },
+  { group: g.sections, label: es ? 'Archivo' : 'Archive', href: `${r.work}#archive`, hint: nav[1].label },
+  { group: g.actions, label: es ? 'Copiar mi correo' : 'Copy my email', action: 'copy-email', hint: site.email },
+  { group: g.actions, label: es ? 'Enviar un correo' : 'Send an email', href: `mailto:${site.email}`, hint: es ? 'Abre tu app de correo' : 'Opens your mail app' },
+  { group: g.actions, label: es ? 'Abrir GitHub' : 'Open GitHub', href: site.github, hint: 'github.com/le3shiri', external: true },
+  { group: g.actions, label: es ? 'Descargar mi CV (PDF)' : 'Download my CV (PDF)', href: site.cv, hint: 'PDF', external: true },
+  { group: g.actions, label: es ? 'Preparar un brief' : 'Build a project brief', href: r.contact, hint: nav[4].label },
 ];
 ---
 <!doctype html>
@@ -106,29 +116,29 @@ const commands = [
     </div>
 
     <header class="nav" data-nav>
-      <a class="nav__brand" href="/" aria-label="Elachiri, home">
+      <a class="nav__brand" href={r.home} aria-label={es ? 'Elachiri, inicio' : 'Elachiri, home'}>
         <b>ELACHIRI</b><span class="mono">©26</span>
       </a>
-      <nav class="nav__links mono" aria-label="Pages">
+      <nav class="nav__links mono" aria-label={g.pages}>
         {nav.slice(1).map((n) => (
-          <a href={n.href} class="nav__link" aria-current={isCurrent(n.key) ? 'page' : undefined}>{n.label}</a>
+          <a href={n.href} class="nav__link" hreflang={n.hreflang} lang={n.hreflang} aria-current={isCurrent(n.key) ? 'page' : undefined}>{n.label}</a>
         ))}
       </nav>
       <span class="nav__clock-wrap mono" aria-hidden="true">{site.city} <span class="nav__clock" data-clock>--:--</span></span>
-      <button class="nav__k mono" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="Open command palette (Ctrl or Command + K)">
+      <button class="nav__k mono" type="button" data-cmdk-open aria-haspopup="dialog" aria-label={es ? 'Abrir la paleta de comandos (Ctrl o Comando + K)' : 'Open command palette (Ctrl or Command + K)'}>
         <kbd>⌘K</kbd>
       </button>
       <button class="nav__menu mono" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
-        <span data-menu-label>Menu</span>
+        <span data-menu-label data-open-label={es ? 'Cerrar' : 'Close'} data-closed-label={es ? 'Menú' : 'Menu'}>{es ? 'Menú' : 'Menu'}</span>
         <span class="burger" aria-hidden="true"><i></i><i></i></span>
       </button>
     </header>
 
-    <nav class="menu" id="menu" aria-label="Main" data-menu>
+    <nav class="menu" id="menu" aria-label={es ? 'Principal' : 'Main'} data-menu>
       <ul class="menu__list">
         {nav.map((n, i) => (
           <li>
-            <a class="menu__link" href={n.href} data-menu-link aria-current={isCurrent(n.key) ? 'page' : undefined}>
+            <a class="menu__link" href={n.href} hreflang={n.hreflang} data-menu-link aria-current={isCurrent(n.key) ? 'page' : undefined}>
               <span class="display">{n.label}</span>
               <span class="mono">0{i + 1}</span>
             </a>
@@ -142,12 +152,12 @@ const commands = [
       </div>
     </nav>
 
-    <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette" data-cmdk hidden>
+    <div class="cmdk" role="dialog" aria-modal="true" aria-label={es ? 'Paleta de comandos' : 'Command palette'} data-cmdk hidden>
       <div class="cmdk__scrim" data-cmdk-close></div>
       <div class="cmdk__panel" data-cmdk-panel>
         <div class="cmdk__search">
           <span class="mono orange" aria-hidden="true">→</span>
-          <input type="text" placeholder="Search pages, projects, actions…" aria-label="Search commands" autocomplete="off" spellcheck="false" data-cmdk-input aria-controls="cmdk-list" />
+          <input type="text" placeholder={es ? 'Buscar páginas, proyectos, acciones…' : 'Search pages, projects, actions…'} aria-label={es ? 'Buscar comandos' : 'Search commands'} autocomplete="off" spellcheck="false" data-cmdk-input aria-controls="cmdk-list" />
           <kbd class="mono">Esc</kbd>
         </div>
         <ul class="cmdk__list" id="cmdk-list" role="listbox" data-cmdk-list>
@@ -159,29 +169,29 @@ const commands = [
             </li>
           ))}
         </ul>
-        <p class="cmdk__empty mono" data-cmdk-empty hidden>Nothing matches. Try “work” or “email”.</p>
-        <div class="cmdk__foot mono"><span>↑↓ to move</span><span>↵ to open</span><span class="cmdk__toast" data-cmdk-toast aria-live="polite"></span></div>
+        <p class="cmdk__empty mono" data-cmdk-empty hidden>{es ? 'Nada coincide. Prueba “proyectos” o “correo”.' : 'Nothing matches. Try “work” or “email”.'}</p>
+        <div class="cmdk__foot mono"><span>{es ? '↑↓ para moverte' : '↑↓ to move'}</span><span>{es ? '↵ para abrir' : '↵ to open'}</span><span class="cmdk__toast" data-cmdk-toast aria-live="polite"></span></div>
       </div>
     </div>
 
     <div class="progress" aria-hidden="true"><i data-progress></i><b data-progress-num>00</b></div>
 
     <div class="cursor is-hidden" aria-hidden="true" data-cursor-el>
-      <div class="cursor__ring"><span class="cursor__label" data-cursor-label>View</span></div>
+      <div class="cursor__ring"><span class="cursor__label" data-cursor-label>{es ? 'Ver' : 'View'}</span></div>
       <div class="cursor__dot"></div>
     </div>
 
     <div class="preloader" aria-hidden="true" data-preloader>
       <div class="preloader__top mono">
         <span>Elachiri / Portfolio</span>
-        <span>Warming up the lamp</span>
+        <span>{es ? 'Encendiendo la lámpara' : 'Warming up the lamp'}</span>
       </div>
       <div class="preloader__lens">
         <div class="preloader__frame"></div>
         <div class="preloader__fill" data-preloader-fill></div>
       </div>
       <div class="preloader__bottom">
-        <span class="mono dim">Full-stack developer<br />Barcelona</span>
+        <span class="mono dim">{es ? 'Desarrollador full-stack' : 'Full-stack developer'}<br />Barcelona</span>
         <div class="preloader__count" data-preloader-count><span>0</span><span>0</span><span>0</span></div>
       </div>
     </div>

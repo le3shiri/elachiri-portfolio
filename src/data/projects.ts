@@ -6,8 +6,8 @@
 
 export type Visual =
   | { kind: 'shot'; desktop: string; second?: string; mobile?: string; alt: string; note?: string }
-  | { kind: 'ledger' }   // LocalMarket: crafted typographic visual (no public deployment)
-  | { kind: 'invoice' }; // Projecteur LOGO intranet: crafted bilingual document (private app)
+  | { kind: 'ledger'; alt?: string }   // LocalMarket: crafted typographic visual (no public deployment)
+  | { kind: 'invoice'; alt?: string }; // Projecteur LOGO intranet: crafted bilingual document (private app)
 
 export interface Project {
   slug: string;

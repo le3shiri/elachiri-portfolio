@@ -1,0 +1,340 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import Process from '../components/Process.astro';
+import Explore from '../components/Explore.astro';
+import { getProjects } from '../data/projects.es';
+import { jsonLdPerson as jsonLd } from '../data/site';
+import { routes, alternatesFor, type Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const r = routes[lang];
+const projects = getProjects(lang);
+
+const words = es
+  ? ['Cero', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez', 'Once', 'Doce']
+  : ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const countWord = words[projects.length] ?? String(projects.length);
+
+const tapeA = ['Laravel', 'Next.js', 'TypeScript', 'PHP', 'MySQL', 'Livewire', 'Tailwind CSS', 'React'];
+const tapeB = es
+  ? ['De la base de datos a la pantalla', 'De punta a punta', 'Reglas de negocio que aguantan', 'En producción, no maquetas']
+  : ['Database to screen', 'End to end', 'Business rules that hold', 'Shipped, not mocked'];
+const meta = es
+  ? {
+      title: 'Mohamed Aymane El Achiri | Desarrollador full-stack en Barcelona',
+      description: 'Desarrollador full-stack en Barcelona. Hago software de negocio de punta a punta: CRM, intranets, TPV y webs, con back ends en Laravel y front ends rápidos en Next.js.',
+    }
+  : { title: undefined, description: undefined };
+
+---
+<Base page="home" lang={lang} title={meta.title} description={meta.description} alternates={alternatesFor('home')}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- ============ HERO: the name, lit by a moving spotlight ============ -->
+  <section class="hero wrap" aria-labelledby="hero-title" data-hero>
+    <h1 id="hero-title" class="sr-only">Mohamed Aymane El Achiri, {es ? 'desarrollador full-stack' : 'full-stack developer'}</h1>
+
+    <div class="hero__meta mono">
+      <p data-hero-meta>Portfolio <span class="orange">/</span> {es ? '2025 a 2026' : '2025 to 2026'}</p>
+      <p data-hero-meta class="dim hero__meta-mid">{es ? 'Mueve la luz sobre el nombre' : 'Move the light across the name'}</p>
+      <p data-hero-meta>{es ? '(Baja)' : '(Scroll)'}</p>
+    </div>
+
+    <div class="hero__stage" data-spot aria-hidden="true">
+      <p class="hero__first serif" data-hero-first>Mohamed Aymane</p>
+      <div class="hero__names">
+        <span class="hero__name hero__name--line display" data-hero-name>Elachiri</span>
+        <span class="hero__name hero__name--lit display" data-hero-name data-spot-lit>Elachiri</span>
+      </div>
+
+      <a href="#work" class="badge" data-badge data-magnetic data-cursor="view" data-cursor-text={es ? 'Proyectos' : 'Work'} tabindex="-1">
+        <svg viewBox="0 0 200 200" data-badge-ring>
+          <defs><path id="badge-circle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
+          <text><textPath href="#badge-circle" startOffset="0" textLength="458" lengthAdjust="spacing">Full-stack ✳ Laravel ✳ Next.js ✳ Barcelona ✳</textPath></text>
+        </svg>
+        <span class="badge__core">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18m0 0-7-7m7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+        </span>
+      </a>
+    </div>
+
+    <div class="hero__foot grid">
+      {es ? (
+        <p class="hero__role lede" data-hero-line>
+          Desarrollador full-stack. Hago software de negocio <span class="serif lilac">de punta a punta</span>,
+          del esquema de la base de datos a la pantalla que la gente usa cada día.
+        </p>
+      ) : (
+        <p class="hero__role lede" data-hero-line>
+          Full-stack developer. I build business software <span class="serif lilac">end to end</span>,
+          from the database schema to the screen people use every day.
+        </p>
+      )}
+      <ul class="hero__tags" aria-label={es ? 'Stack principal' : 'Main stack'}>
+        <li data-hero-meta>Laravel</li><li data-hero-meta>Next.js</li><li data-hero-meta>TypeScript</li>
+      </ul>
+      <a href="#work" class="hero__down mono" data-hero-meta>{es ? 'Proyectos destacados ↓' : 'Selected work ↓'}</a>
+    </div>
+  </section>
+
+  <!-- ============ TAPES: crossing bands that react to scroll velocity ============ -->
+  <section class="tapes" aria-hidden="true" data-tapes>
+    <div class="tape tape--orange">
+      <div class="tape__row" data-tape="-1">
+        {[0, 1].map(() => <div class="tape__set">{tapeA.map((m) => <span>{m}<i>✳</i></span>)}</div>)}
+      </div>
+    </div>
+    <div class="tape tape--lilac">
+      <div class="tape__row" data-tape="1">
+        {[0, 1].map(() => <div class="tape__set">{tapeB.map((m) => <span>{m}<i>●</i></span>)}</div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATEMENT ============ -->
+  <section class="statement section wrap" aria-labelledby="about-title">
+    <div class="grid">
+      <p class="statement__label mono" id="about-title"><span class="orange">●</span> {es ? 'Sobre mí' : 'About'}</p>
+      {es ? (
+      <p class="statement__text" data-scrub-words>
+        Lo escribo todo. Back ends en Laravel que llevan reglas de negocio reales, como
+        <mark data-mark>stock que caduca</mark>, <mark data-mark>facturas en dos escrituras</mark> y
+        <mark data-mark>permisos para cada rol</mark>, y front ends en Next.js que cargan rápido y se leen bien.
+        Lo que más me importa es lo que nadie ve hasta que se rompe.
+      </p>
+      ) : (
+      <p class="statement__text" data-scrub-words>
+        I write the whole thing. Laravel back ends that carry real business rules, like
+        <mark data-mark>stock that expires</mark>, <mark data-mark>invoices in two scripts</mark> and
+        <mark data-mark>permissions for every role</mark>, and Next.js front ends that load fast and read well.
+        I care most about the parts nobody sees until they break.
+      </p>
+      )}
+    </div>
+
+    <dl class="facts grid">
+      <div class="fact" data-reveal>
+        <dt class="mono dim">{es ? 'Repositorios públicos' : 'Public repositories'}</dt>
+        <dd class="display" data-count="70">70</dd>
+      </div>
+      <div class="fact fact--lilac" data-reveal>
+        <dt class="mono">{es ? 'Tests automáticos en LocalMarket' : 'Automated tests on LocalMarket'}</dt>
+        <dd class="display" data-count="341">341</dd>
+      </div>
+      <div class="fact" data-reveal>
+        <dt class="mono dim">{es ? 'Proyectos en este portfolio' : 'Builds in this showcase'}</dt>
+        <dd class="display" data-count={projects.length}>{String(projects.length).padStart(2, '0')}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <Process lang={lang} />
+
+  <!-- ============ SELECTED WORK (horizontal pinned) ============ -->
+  <section class="work" id="work" aria-labelledby="work-title" data-hscroll>
+    <div class="work__head wrap">
+      <div class="section-head" style="margin-bottom:0">
+        <h2 id="work-title" class="mono"><span class="orange">●</span> {es ? 'Proyectos destacados' : 'Selected work'}</h2>
+        <p class="mono dim">(0{projects.length})</p>
+      </div>
+    </div>
+
+    <div class="work__track" data-hscroll-track>
+      <div class="work__intro">
+        {es
+          ? <p class="display" data-split>{countWord} proyectos, hechos <span class="serif lilac">de punta a punta</span></p>
+          : <p class="display" data-split>{countWord} builds, shipped <span class="serif lilac">end to end</span></p>}
+        <p class="mono dim work__hint">{es ? 'Desplaza, arrastra o usa el tabulador' : 'Scroll, drag or tab through'}</p>
+      </div>
+
+      {projects.map((p) => (
+        <article class="card" style={`--tone:${p.tone}`} data-card>
+          <a class="card__link" href={r.caseStudy(p.slug)} data-cursor="view" data-flip-link aria-label={`${p.title}: ${es ? 'caso de estudio' : 'case study'}`}>
+            <span class="card__num display" aria-hidden="true">{p.index}</span>
+            <div class="card__frame" data-tilt>
+              <div class="card__plate" aria-hidden="true"></div>
+              <div class="card__media" data-clip data-flip-media>
+                <ProjectVisual project={p} />
+              </div>
+              <span class="card__sticker mono">{p.type}</span>
+            </div>
+            <div class="card__meta">
+              <h3 class="display card__title">{p.title}</h3>
+              <p class="card__kicker dim">{p.kicker}</p>
+              <ul class="card__tags">
+                {p.stack.slice(0, 4).map((s) => <li class="chip">{s}</li>)}
+              </ul>
+            </div>
+          </a>
+        </article>
+      ))}
+
+      <div class="work__end">
+        <a href={r.work} class="work__more" data-magnetic>
+          {es ? <span class="display">Más<br />proyectos</span> : <span class="display">More<br />work</span>}
+          <span class="mono">{es ? 'Todos los proyectos →' : 'All work →'}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Explore lang={lang} />
+</Base>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; min-height: 100svh; display: grid;
+    grid-template-rows: auto 1fr auto; padding-top: calc(var(--nav-h) + 2vh); padding-bottom: 4vh;
+    overflow: hidden;
+  }
+  .hero__meta { display: flex; justify-content: space-between; gap: 16px; padding-top: 2vh; }
+  .hero__stage { position: relative; align-self: center; margin-top: 4vh; --sx: 68%; --sy: 55%; --sr: 0px; }
+  .hero__first {
+    font-size: clamp(30px, 4.6vw, 84px); line-height: 1; color: var(--lilac);
+    margin-bottom: -0.4vw; padding-left: .5vw; position: relative; z-index: 3;
+  }
+  .hero__names { position: relative; }
+  .hero__name {
+    display: block; font-size: 15.6vw; line-height: .8; white-space: nowrap;
+    margin-left: -0.06em; font-weight: 900;
+  }
+  .hero__name--line { color: transparent; -webkit-text-stroke: 1.5px rgba(201, 184, 245, .55); }
+  .hero__name--lit {
+    position: absolute; inset: 0; color: var(--orange);
+    clip-path: circle(var(--sr) at var(--sx) var(--sy));
+  }
+  html:not(.motion) .hero__name--lit { --sr: 16vmax; }
+  html:not(.motion) .hero__stage { --sr: 16vmax; }
+
+  .badge {
+    position: absolute; right: 2vw; top: -9vw; z-index: 4;
+    width: clamp(110px, 12vw, 200px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--orange); color: var(--ink); display: grid; place-items: center;
+  }
+  .badge svg[data-badge-ring] { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; }
+  .badge text { font: 500 13px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; fill: var(--ink); }
+  .badge__core {
+    width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); color: var(--orange);
+    display: grid; place-items: center;
+  }
+  .badge__core svg { width: 46%; height: 46%; }
+
+  .hero__foot { align-items: end; margin-top: 5vh; row-gap: 24px; position: relative; z-index: 2; }
+  .hero__role { grid-column: 1 / span 6; max-width: 24ch; }
+  .hero__tags { grid-column: 8 / span 3; display: flex; flex-wrap: wrap; gap: 8px; align-self: end; }
+  .hero__tags li {
+    padding: 8px 14px; border-radius: 999px; background: var(--lilac); color: var(--ink);
+    font: 500 12px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  }
+  .hero__tags li:nth-child(2) { background: transparent; color: var(--lilac); box-shadow: inset 0 0 0 1px var(--lilac); }
+  .hero__down { grid-column: 11 / span 2; justify-self: end; align-self: end; }
+  .hero__down::before { content: ''; display: inline-block; width: 28px; height: 1px; background: var(--orange); vertical-align: middle; margin-right: 10px; }
+
+  @media (max-width: 1023px) {
+    .hero__meta-mid { display: none; }
+    .hero__role { grid-column: 1 / -1; }
+    .hero__tags { grid-column: 1 / span 8; }
+    .hero__down { grid-column: 9 / -1; }
+    .badge { top: -40vw; right: 0; width: 30vw; }
+  }
+
+  /* ---------- tapes ---------- */
+  .tapes { position: relative; height: clamp(180px, 26vw, 360px); overflow: hidden; display: grid; place-items: center; }
+  .tape {
+    position: absolute; left: -5%; right: -5%; padding-block: clamp(10px, 1.4vw, 20px); overflow: hidden;
+  }
+  .tape--orange { background: var(--orange); color: var(--ink); transform: rotate(-4deg); z-index: 2; }
+  .tape--lilac { background: var(--lilac); color: var(--ink); transform: rotate(3deg); }
+  .tape__row { display: flex; width: max-content; will-change: transform; }
+  .tape__set { display: flex; flex: none; }
+  .tape span {
+    display: inline-flex; align-items: center; gap: .5em; padding-right: .5em; white-space: nowrap;
+    font-weight: 800; font-variation-settings: 'wdth' 125; letter-spacing: -0.03em; text-transform: uppercase;
+    font-size: clamp(28px, 4.6vw, 76px); line-height: 1;
+  }
+  .tape--lilac span { font-family: var(--f-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.01em; font-variation-settings: normal; }
+  .tape i { font-style: normal; font-size: .45em; color: var(--ink); }
+  .tape--orange i { color: var(--paper); }
+
+  /* ---------- statement ---------- */
+  .statement__label { grid-column: 1 / span 2; padding-top: .8em; }
+  .statement__text {
+    grid-column: 3 / -1; font-size: clamp(28px, 4.1vw, 72px); line-height: 1.06; letter-spacing: -0.03em;
+    font-weight: 500; font-variation-settings: 'wdth' 88; text-indent: 12%;
+  }
+  .statement__text mark {
+    color: var(--ink); padding: 0 .08em; border-radius: .12em;
+    background: linear-gradient(var(--orange), var(--orange)) left center / 0% 100% no-repeat;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: color .3s;
+  }
+  html:not(.motion) .statement__text mark { background-size: 100% 100%; }
+  .statement__text mark:nth-of-type(2) { background-image: linear-gradient(var(--lilac), var(--lilac)); }
+  .facts { margin-top: clamp(80px, 14vh, 160px); row-gap: 24px; }
+  .fact {
+    grid-column: span 4; border: 1px solid var(--line-strong); border-radius: 24px; padding: 22px;
+    display: flex; flex-direction: column-reverse; gap: 28px; min-height: 240px; justify-content: space-between;
+  }
+  .fact dd { font-size: clamp(64px, 8vw, 150px); font-variant-numeric: tabular-nums; color: var(--lilac); line-height: .8; }
+  .fact--lilac { background: var(--lilac); border-color: var(--lilac); color: var(--ink); transform: rotate(-2deg); }
+  .fact--lilac dd { color: var(--ink); }
+  @media (max-width: 767px) {
+    .statement__label, .statement__text { grid-column: 1 / -1; }
+    .statement__text { text-indent: 0; margin-top: 18px; }
+    .fact { grid-column: 1 / -1; min-height: 180px; }
+  }
+
+  /* ---------- horizontal work ---------- */
+  .work { position: relative; padding-top: clamp(40px, 8vh, 96px); overflow: clip; }
+  .work__track {
+    display: flex; align-items: center; gap: clamp(40px, 6vw, 110px);
+    padding: clamp(40px, 7vh, 80px) var(--gutter) clamp(60px, 10vh, 120px);
+    width: max-content;
+  }
+  .work__intro { width: min(34vw, 540px); display: flex; flex-direction: column; gap: 40px; }
+  .work__intro .display { font-size: clamp(44px, 5vw, 96px); line-height: .88; }
+  .work__intro .serif { text-transform: none; letter-spacing: -0.01em; }
+  .work__hint::before { content: '→ '; color: var(--orange); }
+
+  .card { width: min(52vw, 900px, calc((100svh - 420px) * 1.6)); flex: none; }
+  .card__link { display: grid; gap: 26px; position: relative; }
+  .card__num {
+    position: absolute; left: -0.08em; top: -0.62em; z-index: 3; font-size: clamp(80px, 9vw, 170px); line-height: 1;
+    color: transparent; -webkit-text-stroke: 1.5px var(--tone); pointer-events: none;
+  }
+  .card__frame { position: relative; transform-style: preserve-3d; will-change: transform; }
+  .card__plate {
+    position: absolute; inset: 0; background: var(--tone); border-radius: 22px;
+    transform: translate(16px, 16px); transition: transform .7s var(--ease-out);
+  }
+  .card__link:hover .card__plate, .card__link:focus-visible .card__plate { transform: translate(26px, 26px) rotate(1.5deg); }
+  .card__media { aspect-ratio: 16 / 10; position: relative; overflow: hidden; background: var(--ink-3); border-radius: 22px; }
+  .card__sticker {
+    position: absolute; right: 18px; top: 18px; z-index: 2; padding: 8px 12px; border-radius: 999px;
+    background: var(--ink); color: var(--paper); border: 1px solid var(--line-strong);
+  }
+  .card__meta { display: grid; row-gap: 12px; padding-left: 4px; }
+  .card__title { font-size: clamp(32px, 3.4vw, 62px); line-height: .9; transition: color .4s; }
+  .card__link:hover .card__title, .card__link:focus-visible .card__title { color: var(--tone); }
+  .card__kicker { max-width: 46ch; }
+  .card__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .work__end { width: clamp(220px, 20vw, 320px); display: flex; align-items: center; }
+  .work__more {
+    width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--lilac); color: var(--ink);
+    display: grid; place-items: center; align-content: center; gap: 12px; text-align: center;
+  }
+  .work__more .display { font-size: clamp(34px, 3.4vw, 60px); line-height: .85; }
+
+  @media (max-width: 1023px) {
+    .work__track { flex-direction: column; align-items: stretch; width: auto; gap: 96px; }
+    .work__intro, .card { width: auto; }
+    .work__end { width: 220px; align-self: center; }
+    .card__num { font-size: 72px; top: -0.5em; }
+    .card__plate { transform: translate(10px, 10px); }
+  }
+
+</style>

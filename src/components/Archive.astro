@@ -1,16 +1,22 @@
 ---
-import { archive } from '../data/projects';
+import { getArchive } from '../data/projects.es';
+import type { Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const archive = getArchive(lang);
 ---
   <!-- ============ ARCHIVE (hover previews) ============ -->
   <section class="archive section wrap" id="archive" aria-labelledby="archive-title">
     <div class="section-head">
-      <h2 id="archive-title" class="mono"><span class="orange">●</span> Archive</h2>
-      <p class="mono dim">Live sites and repositories</p>
+      <h2 id="archive-title" class="mono"><span class="orange">●</span> {es ? 'Archivo' : 'Archive'}</h2>
+      <p class="mono dim">{es ? 'Webs en producción y repositorios' : 'Live sites and repositories'}</p>
     </div>
 
     <ol class="rows" data-preview-list>
       {archive.map((a, i) => {
-        const external = a.href.startsWith('http') && !a.href.includes('/work/');
+        const external = a.href.startsWith('http');
         return (
           <li class="row" data-reveal>
             <a
@@ -18,7 +24,7 @@ import { archive } from '../data/projects';
               class="row__link"
               data-preview={a.preview ?? ''}
               data-cursor={external ? 'open' : 'view'}
-              data-cursor-text={external ? 'Visit' : 'View'}
+              data-cursor-text={external ? (es ? 'Visitar' : 'Visit') : (es ? 'Ver' : 'View')}
               target={external ? '_blank' : undefined}
               rel={external ? 'noopener' : undefined}
             >

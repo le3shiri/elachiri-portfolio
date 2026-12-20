@@ -2,7 +2,18 @@
 /**
  * Doorway to the other pages: four panels that widen as you point at them.
  */
-const doors = [
+import { routes, type Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const r = routes[lang];
+const doors = es ? [
+  { href: r.work, n: '01', title: 'Proyectos', text: 'Cada proyecto, caso de estudio y web en producción, con filtros y dos vistas.', tone: 'orange' },
+  { href: r.about, n: '02', title: 'Sobre mí', text: 'Experiencia en Ladrissi Com, idiomas, mi huella en GitHub y el stack completo.', tone: 'lilac' },
+  { href: r.lab, n: '03', title: 'Lab', text: 'Juega con la tipografía y la luz: un pequeño juguete hecho con el mismo sistema de animación.', tone: 'paper' },
+  { href: r.contact, n: '04', title: 'Contacto', text: 'Prepara tu brief en pocos clics. Llega a mi correo listo para responder.', tone: 'ink' },
+] : [
   { href: '/work', n: '01', title: 'Work', text: 'Every project, case study and live site, with filters and two views.', tone: 'orange' },
   { href: '/about', n: '02', title: 'About', text: 'Experience at Ladrissi Com, languages, my code footprint and the full stack.', tone: 'lilac' },
   { href: '/lab', n: '03', title: 'Lab', text: 'Play with the type and the light: a small toy built with the same motion system.', tone: 'paper' },
@@ -11,13 +22,13 @@ const doors = [
 ---
 <section class="explore section wrap" aria-labelledby="explore-title">
   <div class="section-head">
-    <h2 id="explore-title" class="mono"><span class="orange">●</span> Keep exploring</h2>
-    <p class="mono dim">Four more rooms</p>
+    <h2 id="explore-title" class="mono"><span class="orange">●</span> {es ? 'Sigue explorando' : 'Keep exploring'}</h2>
+    <p class="mono dim">{es ? 'Cuatro salas más' : 'Four more rooms'}</p>
   </div>
   <ul class="doors" data-doors>
     {doors.map((d) => (
       <li class={`door door--${d.tone}`} data-door>
-        <a href={d.href} class="door__link" data-cursor="view" data-cursor-text="Open">
+        <a href={d.href} class="door__link" data-cursor="view" data-cursor-text={es ? 'Abrir' : 'Open'}>
           <span class="mono door__n">{d.n}</span>
           <span class="display door__title">{d.title}</span>
           <span class="door__text">{d.text}</span>

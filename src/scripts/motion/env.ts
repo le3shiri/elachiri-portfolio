@@ -8,6 +8,9 @@ export const MQ = {
   reduce: '(prefers-reduced-motion: reduce)',
 } as const;
 
+/** True when the current page is in Spanish (<html lang="es">). */
+export const isEs = () => document.documentElement.lang === 'es';
+
 export interface Env {
   html: HTMLElement;
   page: string;

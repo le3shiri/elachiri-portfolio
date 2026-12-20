@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import type { Module } from './env';
+import { isEs, type Module } from './env';
 
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(s));
 const on = (t: EventTarget, type: string, fn: (e: any) => void, env: { onDestroy: (f: () => void) => void }, o?: AddEventListenerOptions) => {
@@ -88,21 +88,24 @@ const brief: Module = (env) => {
     qs.forEach((q, i) => q.classList.toggle('is-done', done[i]));
     const pct = Math.round((done.filter(Boolean).length / done.length) * 100);
 
-    const subject = d.kinds.length ? `${d.kinds.join(' + ')}${d.name ? ` · ${d.name}` : ''}` : (d.name ? `Project · ${d.name}` : 'New project');
+    const t = isEs()
+      ? { project: 'Proyecto', fresh: 'Nuevo proyecto', hi: 'Hola, Mohamed:', about: 'Me gustaría hablar de', langs: 'Idiomas', when: 'Plazo', thanks: 'Gracias,', thanksAlone: '¡Gracias!' }
+      : { project: 'Project', fresh: 'New project', hi: 'Hi Mohamed,', about: 'I’d like to talk about', langs: 'Languages', when: 'Timeline', thanks: 'Thanks,', thanksAlone: 'Thanks!' };
+    const subject = d.kinds.length ? `${d.kinds.join(' + ')}${d.name ? ` · ${d.name}` : ''}` : (d.name ? `${t.project} · ${d.name}` : t.fresh);
     const lines = [
-      'Hi Mohamed,',
+      t.hi,
       '',
-      d.kinds.length ? `I’d like to talk about: ${d.kinds.join(', ')}.` : '',
-      d.langs.length ? `Languages: ${d.langs.join(', ')}.` : '',
-      d.when ? `Timeline: ${d.when}.` : '',
+      d.kinds.length ? `${t.about}: ${d.kinds.join(', ')}.` : '',
+      d.langs.length ? `${t.langs}: ${d.langs.join(', ')}.` : '',
+      d.when ? `${t.when}: ${d.when}.` : '',
       d.msg ? `\n${d.msg}` : '',
       '',
-      d.name ? `Thanks,\n${d.name}` : 'Thanks!',
+      d.name ? `${t.thanks}\n${d.name}` : t.thanksAlone,
     ].filter((l, i, arr) => !(l === '' && arr[i - 1] === ''));
     const body = lines.join('\n');
 
     subjectEl.textContent = subject;
-    bodyEl.textContent = pct === 0 ? 'Start picking on the left and the brief writes itself here.' : body;
+    bodyEl.textContent = pct === 0 ? (isEs() ? 'Empieza a elegir a la izquierda y el brief se escribe solo aquí.' : 'Start picking on the left and the brief writes itself here.') : body;
     send.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     if (count) count.textContent = `${d.msg.length} / 1200`;
     if (pctEl) pctEl.textContent = `${pct}%`;
@@ -120,8 +123,8 @@ const brief: Module = (env) => {
   copy && on(copy, 'click', () => {
     const { subject, body } = render();
     navigator.clipboard?.writeText(`To: ${email}\nSubject: ${subject}\n\n${body}`).then(
-      () => { if (note) note.textContent = 'Brief copied. Paste it in any app.'; },
-      () => { if (note) note.textContent = 'Copy failed. Select the text in the preview instead.'; },
+      () => { if (note) note.textContent = isEs() ? 'Brief copiado. Pégalo en cualquier app.' : 'Brief copied. Paste it in any app.'; },
+      () => { if (note) note.textContent = isEs() ? 'No se pudo copiar. Selecciona el texto de la vista previa.' : 'Copy failed. Select the text in the preview instead.'; },
     );
   }, env);
   render();
@@ -132,7 +135,7 @@ const copyButtons: Module = (env) => {
   $$<HTMLButtonElement>('[data-copy]').forEach((b) => on(b, 'click', () => {
     const label = b.textContent;
     navigator.clipboard?.writeText(b.dataset.copy!).then(() => {
-      b.textContent = 'Copied ✓';
+      b.textContent = isEs() ? 'Copiado ✓' : 'Copied ✓';
       setTimeout(() => { b.textContent = label; }, 1600);
     });
   }, env));

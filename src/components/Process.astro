@@ -1,5 +1,9 @@
 ---
-const steps = [
+import type { Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const stepsEn = [
   {
     n: '01', title: 'Model the data', tone: 'lilac',
     text: 'Schemas come first: orders, stock batches, customers, roles. Laravel migrations and relations that match how the business actually works, not how a template guesses it does.',
@@ -21,13 +25,37 @@ const steps = [
     eg: 'LocalMarket: 341 tests on SQLite and MariaDB in GitHub Actions.',
   },
 ];
+const stepsEs = [
+  {
+    n: '01', title: 'Modelar los datos', tone: 'lilac',
+    text: 'Primero los esquemas: pedidos, lotes de stock, clientes, roles. Migraciones y relaciones de Laravel que encajan con cómo funciona de verdad el negocio, no con lo que supone una plantilla.',
+    eg: 'LocalMarket: lotes con fecha de caducidad. Projecteur: pedidos con anticipo y saldo.',
+  },
+  {
+    n: '02', title: 'Escribir las reglas', tone: 'orange',
+    text: 'La lógica que hace fiable el software: estados de pedido, stock que sale por orden de caducidad, descuentos que caducan y un control de permisos en cada acción.',
+    eg: 'Projecteur: un descuento VIP en dos niveles con cuenta atrás.',
+  },
+  {
+    n: '03', title: 'Construir la pantalla', tone: 'paper',
+    text: 'Interfaces que se usan cada día: Blade y Livewire para back offices, Next.js para webs públicas, árabe de derecha a izquierda donde hace falta, y diseños que funcionan en el móvil.',
+    eg: 'Tienda de Projecteur: una web en árabe RTL en Next.js.',
+  },
+  {
+    n: '04', title: 'Entregar y demostrarlo', tone: 'ink',
+    text: 'Tests en CI, copias de seguridad que se restauran de verdad, registros de quién hizo qué, y despliegues en Vercel o en hosting compartido sin sustos.',
+    eg: 'LocalMarket: 341 tests en SQLite y MariaDB con GitHub Actions.',
+  },
+];
+const es = lang === 'es';
+const steps = es ? stepsEs : stepsEn;
 ---
   <!-- ============ PROCESS (pinned stacking cards) ============ -->
   <section class="process" id="process" aria-labelledby="process-title" data-stack>
     <div class="wrap process__head">
       <div class="section-head" style="margin-bottom:0">
-        <h2 id="process-title" class="mono"><span class="orange">●</span> How I build</h2>
-        <p class="mono dim">(04 steps)</p>
+        <h2 id="process-title" class="mono"><span class="orange">●</span> {es ? 'Cómo trabajo' : 'How I build'}</h2>
+        <p class="mono dim">({es ? '04 pasos' : '04 steps'})</p>
       </div>
     </div>
     <div class="process__stage wrap" data-stack-stage>
@@ -35,7 +63,7 @@ const steps = [
         <article class={`step step--${s.tone}`} data-stack-card style={`--i:${i}`}>
           <div class="step__top">
             <span class="step__n display">{s.n}</span>
-            <span class="mono">Step {i + 1} of {steps.length}</span>
+            <span class="mono">{es ? `Paso ${i + 1} de ${steps.length}` : `Step ${i + 1} of ${steps.length}`}</span>
           </div>
           <h3 class="step__title display">{s.title}</h3>
           <div class="step__body">
@@ -53,7 +81,7 @@ const steps = [
   .process__stage { display: grid; gap: 24px; padding-block: 40px 80px; }
   .step {
     border-radius: 32px; padding: clamp(24px, 3.4vw, 56px);
-    display: grid; grid-template-rows: auto 1fr auto; gap: 3vh; min-height: min(72svh, 680px);
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 3vh; min-height: min(72svh, 680px);
     box-shadow: 0 -20px 60px rgba(8, 11, 30, .35);
   }
   .step--lilac { background: var(--lilac); color: var(--ink); }
@@ -62,7 +90,7 @@ const steps = [
   .step--ink { background: var(--ink-3); color: var(--paper); border: 1px solid var(--line-strong); }
   .step__top { display: flex; justify-content: space-between; align-items: start; }
   .step__n { font-size: clamp(56px, 7vw, 120px); line-height: .8; }
-  .step__title { font-size: clamp(48px, 9.4vw, 176px); line-height: .82; align-self: center; }
+  .step__title { font-size: clamp(48px, 9.4vw, 176px); line-height: .82; align-self: center; overflow-wrap: break-word; hyphens: auto; }
   .step__body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
   .step__text { font-size: clamp(18px, 1.6vw, 26px); line-height: 1.35; max-width: 38ch; font-variation-settings: 'wdth' 92; }
   .step__eg { opacity: .75; border-left: 2px solid currentColor; padding-left: 14px; }
@@ -74,6 +102,6 @@ const steps = [
   }
   @media (max-width: 767px) {
     .step__body { grid-template-columns: 1fr; }
-    .step__title { font-size: 13vw; }
+    .step__title { font-size: 11.5vw; }
   }
 </style>

@@ -1,6 +1,20 @@
 ---
 // From the author's existing site (elachiri.com/experience and /about).
-const jobDomains = [
+import type { Lang } from '../i18n/routes';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const jobDomainsEs = [
+  { title: 'CRM y sistemas de negocio', text: 'CRM multirrol y plataformas de gestión para embudos de leads, presupuestos y flujos de administración.', tags: ['PHP', 'Laravel', 'MySQL', 'API REST'] },
+  { title: 'TPV y gestión de caja', text: 'Software de punto de venta con cuadre de caja, lector de códigos de barras e impresión de tickets térmicos.', tags: ['PHP', 'JavaScript', 'MySQL', 'ESC/POS'] },
+  { title: 'Webs corporativas y en árabe', text: 'Webs corporativas y WordPress a medida con versión en árabe de derecha a izquierda, sin maquetadores pesados.', tags: ['WordPress', 'Next.js', 'Tailwind CSS', 'RTL'] },
+  { title: 'APIs y bases de datos', text: 'Esquemas MySQL relacionales, consultas con índices y APIs REST seguras con autorización por token e integridad transaccional.', tags: ['MySQL', 'API REST', 'JSON'] },
+  { title: 'UI/UX y diseño de producto', text: 'Interfaces de alto contraste pensadas para el uso diario, diseñadas en Figma y pasadas a código limpio, accesible y semántico.', tags: ['Figma', 'Sistemas de diseño'] },
+  { title: 'Despliegue e infraestructura', text: 'Puestas en producción, DNS, certificados SSL, migraciones de base de datos y rendimiento en cPanel y Hostinger.', tags: ['Hostinger', 'cPanel', 'Git', 'SSL'] },
+  { title: 'Gestión de proyectos', text: 'Requisitos con el cliente, planificación, plazos y entrega, desde la primera reunión hasta la puesta en marcha.', tags: ['Planificación', 'Reuniones con clientes', 'Entrega'] },
+];
+const jobDomainsEn = [
   { title: 'CRM and business systems', text: 'Multi-role CRM and business management platforms for lead pipelines, quote generation and admin workflows.', tags: ['PHP', 'Laravel', 'MySQL', 'REST APIs'] },
   { title: 'POS and cash management', text: 'Point-of-sale software with cash drawer reconciliation, barcode scanning and thermal receipt printing.', tags: ['PHP', 'JavaScript', 'MySQL', 'ESC/POS'] },
   { title: 'Corporate and Arabic multilingual web', text: 'Corporate websites and custom WordPress builds with native Arabic right-to-left localisation and no bloated page builders.', tags: ['WordPress', 'Next.js', 'Tailwind CSS', 'RTL'] },
@@ -9,32 +23,46 @@ const jobDomains = [
   { title: 'Deployment and infrastructure', text: 'Production rollouts, DNS, SSL certificates, database migrations and performance work on cPanel and Hostinger.', tags: ['Hostinger', 'cPanel', 'Git', 'SSL'] },
   { title: 'Project management', text: 'Requirements with the client, planning, delivery dates and hand-over, from the first meeting to the go-live.', tags: ['Planning', 'Client meetings', 'Delivery'] },
 ];
-const languages = [
+const jobDomains = es ? jobDomainsEs : jobDomainsEn;
+const levelEs: Record<string, string> = { Native: 'Nativo', Good: 'Bueno', Intermediate: 'Intermedio' };
+const nameEs: Record<string, string> = { Arabic: 'Árabe', French: 'Francés', English: 'Inglés', Spanish: 'Español' };
+const languagesEn = [
   { native: 'العربية', name: 'Arabic', code: 'ar', level: 'Native', pct: 100 },
   { native: 'Français', name: 'French', code: 'fr', level: 'Good', pct: 75 },
   { native: 'English', name: 'English', code: 'en', level: 'Good', pct: 75 },
   { native: 'Español', name: 'Spanish', code: 'es', level: 'Intermediate', pct: 55 },
 ];
+const languages = es ? languagesEn.map((l) => ({ ...l, name: nameEs[l.name], level: levelEs[l.level] })) : languagesEn;
 ---
   <!-- ============ EXPERIENCE + LANGUAGES ============ -->
   <section class="exp section wrap" id="experience" aria-labelledby="exp-title">
     <div class="section-head">
-      <h2 id="exp-title" class="mono"><span class="orange">●</span> Experience</h2>
-      <p class="mono dim">Based in Barcelona · remote or on site</p>
+      <h2 id="exp-title" class="mono"><span class="orange">●</span> {es ? 'Experiencia' : 'Experience'}</h2>
+      <p class="mono dim">{es ? 'En Barcelona · en remoto o presencial' : 'Based in Barcelona · remote or on site'}</p>
     </div>
 
     <article class="job">
       <div class="job__head">
-        <p class="mono job__years">May 2025 — Aug 2026</p>
+        <p class="mono job__years">{es ? 'may. 2025 — ago. 2026' : 'May 2025 — Aug 2026'}</p>
         <h3 class="display job__co" data-split>Ladrissi Com</h3>
-        <p class="lede job__role">Full-stack developer and project lead <span class="serif lilac">(Desarrollador y jefe de proyecto)</span></p>
-        <p class="mono dim">Morocco · on site · full-time</p>
+        {es
+          ? <p class="lede job__role">Desarrollador full-stack <span class="serif lilac">y jefe de proyecto</span></p>
+          : <p class="lede job__role">Full-stack developer and project lead <span class="serif lilac">(Desarrollador y jefe de proyecto)</span></p>}
+        <p class="mono dim">{es ? 'Marruecos · presencial · jornada completa' : 'Morocco · on site · full-time'}</p>
       </div>
+      {es ? (
+      <p class="job__lead" data-reveal>
+        Diseñé, desarrollé y desplegué software web comercial para clientes: CRM a medida, terminales de punto de venta,
+        plataformas de gestión y webs corporativas multilingües, de la base de datos a producción,
+        y llevé cada proyecto desde la primera reunión con el cliente hasta la entrega.
+      </p>
+      ) : (
       <p class="job__lead" data-reveal>
         I designed, built and deployed commercial web software for clients: custom CRMs, point-of-sale terminals,
         business management platforms and multilingual corporate websites, from the database to production,
         and I ran each project from the first client meeting to delivery.
       </p>
+      )}
       <ul class="job__domains">
         {jobDomains.map((d, i) => (
           <li class="dom" data-reveal>
@@ -48,7 +76,7 @@ const languages = [
     </article>
 
     <div class="langs">
-      <p class="mono dim langs__cap">Languages I work in</p>
+      <p class="mono dim langs__cap">{es ? 'Idiomas en los que trabajo' : 'Languages I work in'}</p>
       <ul class="langs__list">
         {languages.map((l) => (
           <li class="lang" data-reveal>
