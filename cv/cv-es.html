@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CV · Mohamed Aymane El Achiri · Desarrollador full-stack</title>
+<!-- Source of public/cv-mohamed-aymane-el-achiri.pdf. Rebuild with: npm run cv -->
+<style>
+  @page { size: A4; margin: 11mm 13mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 9pt/1.36 "Segoe UI", Arial, sans-serif; color: #1b1d24; }
+  a { color: inherit; text-decoration: none; }
+  .accent { color: #e8622a; }
+  header { display: grid; grid-template-columns: auto 1fr; gap: 6mm; align-items: end; border-bottom: 2px solid #1b1d24; padding-bottom: 4mm; }
+  h1 { font-size: 20pt; white-space: nowrap; line-height: 1.05; letter-spacing: -0.3pt; }
+  .role { font-size: 11.5pt; margin-top: 1.5mm; }
+  .contact { text-align: right; font-size: 8.4pt; line-height: 1.5; }
+  .summary { margin: 3mm 0 1mm; font-size: 9.4pt; }
+  .avail { display: inline-block; margin-top: 2mm; padding: 1mm 2.5mm; border: 1px solid #e8622a; border-radius: 2mm; font-size: 9pt; }
+  h2 { font-size: 9pt; letter-spacing: 1.2pt; text-transform: uppercase; color: #e8622a; margin: 3.6mm 0 1.6mm; border-bottom: 1px solid #d9dbe1; padding-bottom: 1mm; }
+  .item { margin-bottom: 2mm; break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 4mm; }
+  .row b { font-size: 9.6pt; }
+  .when { color: #5a5f6e; white-space: nowrap; font-size: 9pt; }
+  .sub { color: #5a5f6e; }
+  ul { margin: 1.2mm 0 0 4mm; }
+  li { margin-bottom: 0.4mm; }
+  .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+  .projects .item { margin: 0; }
+  .projects p { margin-top: 0.6mm; }
+  .tech { color: #5a5f6e; font-size: 8.6pt; }
+  .skills { display: grid; grid-template-columns: 20mm 1fr; gap: 0.6mm 3mm; }
+  .skills dt { font-weight: 600; }
+  .cols { display: grid; grid-template-columns: 1.15fr 1fr 0.6fr; gap: 0 6mm; }
+  .edu .item { margin-bottom: 1.4mm; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Mohamed Aymane El Achiri</h1>
+      <p class="role">Desarrollador full-stack <span class="accent">·</span> Laravel, PHP y Next.js</p>
+    </div>
+    <div class="contact">
+      Barcelona (Catalunya)<br>
+      <a href="tel:+34641649251">+34 641 649 251</a><br>
+      <a href="mailto:mohamedaymaneelachiri@gmail.com">mohamedaymaneelachiri@gmail.com</a><br>
+      <a href="https://elachiri.com/es/">elachiri.com</a> · <a href="https://github.com/le3shiri">github.com/le3shiri</a><br>
+      <a href="https://www.linkedin.com/in/mohamed-aymane-el-achiri-65383b300/">linkedin.com/in/mohamed-aymane-el-achiri-65383b300</a>
+    </div>
+  </header>
+
+  <p class="summary">
+    Desarrollador web con experiencia de punta a punta: base de datos, back end, interfaz y despliegue.
+    Hago CRM, intranets, TPV, paneles de gestión, tiendas online y webs para empresas, y los llevo a producción
+    en hosting compartido (cPanel, Hostinger) o Vercel. Trabajo con issues, ramas, pull requests, tests y documentación.
+  </p>
+  <span class="avail"><b>Disponibilidad:</b> 6 h al día, 30 h semanales · en remoto o en Barcelona</span>
+
+  <h2>Experiencia</h2>
+  <div class="item">
+    <div class="row"><b>Desarrollador full-stack y jefe de proyecto · Ladrissi Com</b><span class="when">may. 2025 – ago. 2026</span></div>
+    <p class="sub">Marruecos · presencial · jornada completa</p>
+    <ul>
+      <li>Diseñé, desarrollé y desplegué software web para clientes: CRM a medida, terminales de punto de venta, plataformas de gestión y webs corporativas multilingües.</li>
+      <li>Llevé cada proyecto desde la primera reunión con el cliente hasta la entrega: requisitos, planificación, plazos y puesta en producción.</li>
+      <li>CRM multirrol con embudo de leads, presupuestos y flujos de administración (Laravel, MySQL, API REST).</li>
+      <li>TPV con cuadre de caja, lector de códigos de barras e impresión de tickets térmicos.</li>
+      <li>Webs corporativas con versión en árabe de derecha a izquierda (WordPress, Next.js, Tailwind CSS).</li>
+      <li>Despliegues, DNS, certificados SSL, migraciones de base de datos y rendimiento en cPanel y Hostinger.</li>
+    </ul>
+  </div>
+
+  <h2>Proyectos destacados</h2>
+  <div class="projects">
+    <div class="item">
+      <b>Projecteur LOGO · intranet y CRM</b>
+      <p>Pedidos con anticipos y saldo, facturas en PDF en francés y árabe, comisiones de agentes, portal de proveedor y 4 roles.</p>
+      <p class="tech">Laravel 12 · MySQL · Blade · Tailwind · DomPDF · Spatie Permission</p>
+    </div>
+    <div class="item">
+      <b>Gobo Africa · tienda online + CRM</b>
+      <p>Web en francés y árabe con carrito y pago contra reembolso, pedidos que se reenvían hasta llegar al CRM y editor visual.</p>
+      <p class="tech">Next.js 16 · React 19 · TypeScript · Laravel 12 · MySQL</p>
+    </div>
+    <div class="item">
+      <b>SpaPOS · TPV para un centro de belleza</b>
+      <p>Caja, reservas con calendario, recibos térmicos, stock, informes y 3 roles. Interfaz en inglés, neerlandés y darija.</p>
+      <p class="tech">Laravel 12 · MySQL · Tailwind · Chart.js · FullCalendar</p>
+    </div>
+    <div class="item">
+      <b>LocalMarket · gestión de una tienda de barrio</b>
+      <p>Tienda online, stock en dos canales con lotes y caducidad (FEFO), TPV con códigos EAN-13 y registro de auditoría encadenado.</p>
+      <p class="tech">Laravel 12 · Livewire 3 · MySQL · 341 tests · GitHub Actions</p>
+    </div>
+    <div class="item">
+      <b>Uryce · SaaS para alquiler de coches</b>
+      <p>Flota, reservas sin solapes, web de cada agencia y análisis financiero. <a href="https://uryce.com">uryce.com</a></p>
+      <p class="tech">Laravel · PHP 8.3 · Vite</p>
+    </div>
+    <div class="item">
+      <b>RiskHunter · juego de Prevención de Riesgos Laborales</b>
+      <p>Juego web por encargo: 3 entornos, 3 niveles, preguntas por cada peligro. <a href="https://riskhunter.elachiri.com">riskhunter.elachiri.com</a></p>
+      <p class="tech">React · Vite · Tailwind CSS</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="edu">
+      <h2>Formación</h2>
+      <div class="item"><b>CFGS Desarrollo de Aplicaciones Web (DAW)</b><p class="sub">CEAC FP · en curso</p></div>
+      <div class="item"><b>Técnico Especializado en Desarrollo Informático</b><p class="sub">Groupe IKI, Marruecos · 2023 – 2025</p></div>
+      <div class="item"><b>Formación en desarrollo web</b><p class="sub">Solicode, Tánger</p></div>
+    </div>
+    <div>
+      <h2>Tecnologías</h2>
+      <dl class="skills">
+        <dt>Back end</dt><dd>PHP 8, Laravel, Livewire, Blade, API REST, Spatie Permission</dd>
+        <dt>Front end</dt><dd>JavaScript, TypeScript, React, Next.js, Tailwind CSS, Vite</dd>
+        <dt>Datos</dt><dd>MySQL, SQLite, Supabase</dd>
+        <dt>Calidad</dt><dd>PHPUnit, Pint, Larastan, GitHub Actions</dd>
+        <dt>Despliegue</dt><dd>cPanel, Hostinger, Vercel, Git, DNS y SSL</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Idiomas</h2>
+      <dl class="skills">
+        <dt>Árabe</dt><dd>nativo</dd>
+        <dt>Francés</dt><dd>bueno</dd>
+        <dt>Inglés</dt><dd>bueno</dd>
+        <dt>Español</dt><dd>intermedio</dd>
+      </dl>
+    </div>
+  </div>
+</body>
+</html>
